@@ -929,12 +929,12 @@ body.project-reading #content {
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
-  padding-left: 36px;
+  padding-left: calc(36px + var(--lanes, 0) * 28px);
 }
 
 .tl-node {
   position: absolute;
-  left: 1px;
+  left: calc(1px + var(--lane, 0) * 28px);
   top: 2px;
   z-index: 1;
   width: 18px;

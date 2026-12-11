@@ -5,11 +5,20 @@
 // entry is a row (label, tile, title and one-line summary, date); on narrow
 // screens the pieces stack.
 //
+// Branches, drawn like a git graph: an entry with a "lane" (any name) sits on
+// its own line beside the main one, and the first entry of a lane may say
+// "branchFrom": "<id>" to fork that line off the named entry. The main line
+// carries on as a dotted tail down past the branch. A lane is only drawn when
+// the list also has main-line entries.
+//
 // Cards: a plain grid of cards with a large tile, used where order doesn't
 // matter (Misc).
 (function () {
   const TAIL = 48;    // dotted tail after the last entry
   const WIDE = 640;   // list width from which timeline entries are rows
+  const LANE_STEP = 28;   // horizontal distance between lines
+  const FORK = 34;        // vertical length of the curve where a branch leaves its parent
+  const LANE_COLORS = ["var(--ink)", "var(--accent)", "#c2410c", "#15803d"];
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -62,13 +71,22 @@
 
   // ---- timeline ----
 
-  function itemHtml(item) {
+  // lane name -> 1, 2, ... in order of first appearance; empty when the list
+  // has no main-line entries (a branch alone is just a line).
+  function laneIndex(items) {
+    const map = new Map();
+    if (!items.some(i => !i.lane)) return map;
+    items.forEach(i => { if (i.lane && !map.has(i.lane)) map.set(i.lane, map.size + 1); });
+    return map;
+  }
+
+  function itemHtml(item, lane = 0) {
     const { label, title } = split(item);
     const popId = `tl-pop-${esc(item.id)}`;
     const date = formatDate(item.date);
     return `
       <div class="tl-item">
-        <span class="tl-node" aria-hidden="true"></span>
+        <span class="tl-node" aria-hidden="true" data-id="${esc(item.id)}" data-lane="${lane}" style="--lane:${lane};--tl-line:${LANE_COLORS[lane % LANE_COLORS.length]}"></span>
         <span class="tl-label">${esc(label)}</span>
         <button type="button" class="tl-card" data-id="${esc(item.id)}" aria-describedby="${popId}">
           ${Thumbs.html(item)}
@@ -82,22 +100,47 @@
       </div>`;
   }
 
-  // Draw the line from the first node down through the last, plus the tail.
+  // Draw each lane's line through its nodes, a curved fork where a branch
+  // leaves its parent, and a dotted tail at the end of every lane (the main
+  // line's tail runs on past the last entry of any branch).
   function drawLine(el) {
     const svg = el.querySelector(".tl-line");
     const box = el.getBoundingClientRect();
     const W = el.clientWidth, H = el.offsetHeight;
-    const pts = [...el.querySelectorAll(".tl-node")].map(nd => {
+    const nodes = [...el.querySelectorAll(".tl-node")].map(nd => {
       const r = nd.getBoundingClientRect();
-      return [Math.round(r.left + r.width / 2 - box.left), Math.round(r.top + r.height / 2 - box.top)];
+      return {
+        id: nd.dataset.id,
+        lane: Number(nd.dataset.lane),
+        x: Math.round(r.left + r.width / 2 - box.left),
+        y: Math.round(r.top + r.height / 2 - box.top),
+      };
     });
-    if (!pts.length || !W) { svg.innerHTML = ""; return; }
-    const [x0, y0] = pts[0];
-    const [x1, y1] = pts[pts.length - 1];
+    if (!nodes.length || !W) { svg.innerHTML = ""; return; }
     svg.setAttribute("width", W);
     svg.setAttribute("height", H);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `<path class="tl-path" d="M${x0},${y0} L${x1},${y1}"/><path class="tl-tail" d="M${x1},${y1} L${x1},${y1 + TAIL}"/>`;
+
+    const forks = el._tlForks || {};
+    const bottom = Math.max(...nodes.map(n => n.y));
+    const lanes = [...new Set(nodes.map(n => n.lane))].sort((a, b) => a - b);
+    let out = "";
+    for (const lane of lanes) {
+      const pts = nodes.filter(n => n.lane === lane);
+      const first = pts[0], last = pts[pts.length - 1];
+      const color = `stroke:${LANE_COLORS[lane % LANE_COLORS.length]}`;
+      const parent = lane && forks[lane] && nodes.find(n => n.id === forks[lane] && n.lane !== lane);
+      let d;
+      if (parent && parent.y < first.y) {
+        const R = Math.min(FORK, (first.y - parent.y) / 2);
+        d = `M${parent.x},${parent.y} C${parent.x},${parent.y + R / 2} ${first.x},${parent.y + R / 2} ${first.x},${parent.y + R} L${last.x},${last.y}`;
+      } else {
+        d = `M${first.x},${first.y} L${last.x},${last.y}`;
+      }
+      const tailTo = (lane === 0 ? Math.max(bottom, last.y) : last.y) + TAIL;
+      out += `<path class="tl-path" style="${color}" d="${d}"/><path class="tl-tail" style="${color}" d="M${last.x},${last.y} L${last.x},${tailTo}"/>`;
+    }
+    svg.innerHTML = out;
   }
 
   function layout(el) {
@@ -109,7 +152,7 @@
   function reset(el, kind) {
     el.classList.toggle("timeline", kind === "timeline");
     el.classList.toggle("cards", kind === "cards");
-    if (kind !== "timeline") el.classList.remove("tl-wide");
+    if (kind !== "timeline") { el.classList.remove("tl-wide"); el.style.removeProperty("--lanes"); }
   }
 
   // Render `items` into `el` as a timeline; onOpen(id) runs when one is clicked.
@@ -119,7 +162,14 @@
       el.innerHTML = `<p class="list-empty">${emptyText}</p>`;
       return;
     }
-    el.innerHTML = `<svg class="tl-line" aria-hidden="true"></svg>${items.map(itemHtml).join("")}`;
+    const lanes = laneIndex(items);
+    el._tlForks = {};
+    lanes.forEach((idx, name) => {
+      const lead = items.find(i => i.lane === name && i.branchFrom);
+      if (lead) el._tlForks[idx] = lead.branchFrom;
+    });
+    el.style.setProperty("--lanes", lanes.size);
+    el.innerHTML = `<svg class="tl-line" aria-hidden="true"></svg>${items.map(i => itemHtml(i, i.lane ? (lanes.get(i.lane) || 0) : 0)).join("")}`;
     Thumbs.mount(el);
     el.querySelectorAll(".tl-card").forEach(btn => btn.addEventListener("click", () => onOpen(btn.dataset.id)));
     layout(el);
