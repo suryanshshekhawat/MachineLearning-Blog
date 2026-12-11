@@ -1950,15 +1950,3 @@ body.modal-open { overflow: hidden; }
 .vd-tick { font-size: 10px; fill: var(--muted); }
 
 .vd-small { margin: 10px 0 0; font-size: 0.78rem; color: var(--muted); }
-
-.vd-link {
-  padding: 0;
-  font: inherit;
-  color: var(--muted);
-  background: none;
-  border: none;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.vd-link:hover { color: var(--ink); }

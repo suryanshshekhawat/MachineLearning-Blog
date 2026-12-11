@@ -8,8 +8,8 @@
 // and moved, scrolled, touched or typed, so bots and link previews drop out.
 // "Unique" is one per browser, not one per person.
 //
-// Not counted: local previews, automated browsers, and any browser that used
-// the "stop counting this browser" link in the dialog, or ?nocount.
+// Not counted: local previews, automated browsers, and any browser opened once
+// with ?nocount at the end of the address (the owner's own devices; ?count undoes it).
 (function () {
   const el = document.getElementById("view-counter");
   if (!el) return;
@@ -186,17 +186,9 @@
   }
 
   function render(data, loading) {
-    const days = dayList();
-    const reason = skipReason();
     body.replaceChildren(
-      graph(days, data),
-      loading ? h("p", { class: "vd-small" }, "Updating…") : "",
-      h("p", { class: "vd-small" },
-        reason ? `Not counting this browser: ${reason}. ` : "",
-        isLocal && !testNamespace ? "" : h("button", { type: "button", class: "vd-link", onclick: () => {
-          if (isIgnored()) store.del("localStorage", "views:ignore"); else store.set("localStorage", "views:ignore", "1");
-          render(data, false);
-        } }, isIgnored() ? "Count this browser again" : "Don't count this browser")));
+      graph(dayList(), data),
+      loading ? h("p", { class: "vd-small" }, "Updating…") : "");
   }
 
   async function loadStats() {
