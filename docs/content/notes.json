@@ -81,5 +81,101 @@
     "summary": "Motivation for moving beyond recurrence, self-attention, multi-head attention, and the Transformer architecture.",
     "pdf": "downloads/ml-notes-ml7.pdf",
     "zip": "downloads/ml-notes-ml7-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2a",
+    "anim": "network",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "Computer Vision"],
+    "buildsOn": ["ml-notes-ml2"],
+    "title": "ML 2A: Perceptrons, Convolutional Networks and Training a Network",
+    "date": "2026-12-11",
+    "summary": "Perceptrons and multi-layer perceptrons, vision tasks, confusion matrices and ROC, fully connected vs. convolutional vs. locally connected networks, pooling, 1D/2D/3D filters, cost functions, gradient descent and backpropagation from scratch.",
+    "pdf": "downloads/ml-notes-ml2a.pdf",
+    "zip": "downloads/ml-notes-ml2a-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2b",
+    "anim": "plasma",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "Computer Vision"],
+    "buildsOn": ["ml-notes-ml2a"],
+    "title": "ML 2B: Landmark Image Classifiers and Key Vision Tasks",
+    "date": "2026-12-11",
+    "summary": "Convolution and its terminology, LeNet to AlexNet, VGG, GoogLeNet, ResNet, ResNeXt and DenseNet, classification tricks and transfer learning, semantic segmentation, and object detection with R-CNN, YOLO and SSD.",
+    "pdf": "downloads/ml-notes-ml2b.pdf",
+    "zip": "downloads/ml-notes-ml2b-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2c",
+    "anim": "descent",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "Optimisation"],
+    "buildsOn": ["ml-notes-ml2a"],
+    "title": "ML 2C: Training a Neural Network in Practice",
+    "date": "2026-12-11",
+    "summary": "Data pre-processing, weight initialisation, choosing an architecture, tuning the learning rate, overfitting and underfitting, regularisation, SGD and other optimisers, data augmentation, and a troubleshooting cheat sheet.",
+    "pdf": "downloads/ml-notes-ml2c.pdf",
+    "zip": "downloads/ml-notes-ml2c-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2d",
+    "anim": "wave",
+    "status": "complete",
+    "topics": ["Machine Learning", "Graphical Models", "Deep Learning"],
+    "buildsOn": ["ml-notes-ml2a"],
+    "title": "ML 2D: Graphical Models, RNNs and CRFs for Segmentation",
+    "date": "2026-12-11",
+    "summary": "Joint distributions and conditional independence, Bayesian networks, recurrent neural networks and image captioning, Markov random fields, conditional random fields for segmentation, mean field inference, and CRF as an RNN.",
+    "pdf": "downloads/ml-notes-ml2d.pdf",
+    "zip": "downloads/ml-notes-ml2d-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2e",
+    "anim": "interference",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "Generative Models"],
+    "buildsOn": ["ml-notes-ml2b"],
+    "title": "ML 2E: Deep Generative Models",
+    "date": "2026-12-11",
+    "summary": "Autoencoders (stacked, denoising, multimodal), variational autoencoders, generative adversarial networks, conditional GANs and Pix2Pix, and CycleGAN.",
+    "pdf": "downloads/ml-notes-ml2e.pdf",
+    "zip": "downloads/ml-notes-ml2e-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2f",
+    "anim": "clusters",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "Computer Vision", "3D"],
+    "buildsOn": ["ml-notes-ml2b"],
+    "title": "ML 2F: 3D Neural Networks, from Multi-View CNNs to PointNet",
+    "date": "2026-12-11",
+    "summary": "Multi-view CNNs, point clouds and voxels, PointNet and its permutation and transformation invariance, and PointNet++ with hierarchical features and varying sampling density.",
+    "pdf": "downloads/ml-notes-ml2f.pdf",
+    "zip": "downloads/ml-notes-ml2f-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2g",
+    "anim": "transformer",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "NLP", "Computer Vision"],
+    "buildsOn": ["ml-notes-ml7", "ml-notes-ml2b"],
+    "title": "ML 2G: Transformers and Vision Transformers",
+    "date": "2026-12-11",
+    "summary": "Self-attention, scaled dot-product attention as matrix multiplication, multi-head attention, positional embeddings, the full Transformer architecture, Transformers against RNNs, and the Vision Transformer.",
+    "pdf": "downloads/ml-notes-ml2g.pdf",
+    "zip": "downloads/ml-notes-ml2g-latex.zip"
+  },
+  {
+    "id": "ml-notes-ml2h",
+    "anim": "embed",
+    "status": "complete",
+    "topics": ["Machine Learning", "Deep Learning", "Self-Supervised Learning"],
+    "buildsOn": ["ml-notes-ml2a"],
+    "title": "ML 2H: Learning with Fewer Labels",
+    "date": "2026-12-11",
+    "summary": "Self-supervised learning with context as supervision, contrastive learning and pretext tasks, and semi-supervised learning with pseudo-labelling and consistency regularisation.",
+    "pdf": "downloads/ml-notes-ml2h.pdf",
+    "zip": "downloads/ml-notes-ml2h-latex.zip"
   }
 ]
