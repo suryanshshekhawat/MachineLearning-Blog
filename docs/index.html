@@ -6,28 +6,26 @@
 <title>ML Notebook</title>
 <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
 <script src="js/theme.js?v=2"></script>
-<link rel="stylesheet" href="css/style.css?v=views4">
+<link rel="stylesheet" href="css/style.css?v=pen1">
 </head>
 <body>
 
 <div id="reading-progress" class="reading-progress" hidden><div id="reading-progress-bar"></div></div>
 
 <header class="site-header">
-  <canvas id="nav-bg" class="nav-bg" aria-hidden="true"></canvas>
   <nav class="site-nav">
     <a class="brand" href="#notes" aria-label="ML Notebook: home">
-      <svg class="brand-mark" viewBox="0 0 15 15" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="4" width="1" height="1" fill="#ffffff"/><rect x="6" y="4" width="1" height="1" fill="#ffffff"/><rect x="2" y="5" width="1" height="1" fill="#ffffff"/><rect x="3" y="5" width="1" height="1" fill="#ffffff"/><rect x="5" y="5" width="1" height="1" fill="#ffffff"/><rect x="6" y="5" width="1" height="1" fill="#ffffff"/><rect x="2" y="6" width="1" height="1" fill="#ffffff"/><rect x="4" y="6" width="1" height="1" fill="#ffffff"/><rect x="6" y="6" width="1" height="1" fill="#ffffff"/><rect x="2" y="7" width="1" height="1" fill="#ffffff"/><rect x="6" y="7" width="1" height="1" fill="#ffffff"/><rect x="2" y="8" width="1" height="1" fill="#ffffff"/><rect x="6" y="8" width="1" height="1" fill="#ffffff"/><rect x="2" y="9" width="1" height="1" fill="#ffffff"/><rect x="6" y="9" width="1" height="1" fill="#ffffff"/><rect x="2" y="10" width="1" height="1" fill="#ffffff"/><rect x="6" y="10" width="1" height="1" fill="#ffffff"/><rect x="8" y="4" width="1" height="1" fill="#c4b5fd"/><rect x="8" y="5" width="1" height="1" fill="#c4b5fd"/><rect x="8" y="6" width="1" height="1" fill="#c4b5fd"/><rect x="8" y="7" width="1" height="1" fill="#c4b5fd"/><rect x="8" y="8" width="1" height="1" fill="#c4b5fd"/><rect x="8" y="9" width="1" height="1" fill="#c4b5fd"/><rect x="8" y="10" width="1" height="1" fill="#c4b5fd"/><rect x="9" y="10" width="1" height="1" fill="#c4b5fd"/><rect x="10" y="10" width="1" height="1" fill="#c4b5fd"/><rect x="11" y="10" width="1" height="1" fill="#c4b5fd"/><rect x="12" y="10" width="1" height="1" fill="#c4b5fd"/></svg>
       <span class="brand-name">ML Notebook</span>
     </a>
     <div class="nav-links">
       <button class="nav-link" data-section="articles">Articles</button>
       <button class="nav-link" data-section="projects">Projects</button>
       <button class="nav-link" data-section="notes">Notes</button>
+      <button class="nav-link" data-section="pen">Pen and Paper</button>
       <button class="nav-link" data-section="publications">Publications</button>
       <button class="nav-link" data-section="misc">Misc</button>
       <button class="nav-link" data-section="about">About</button>
     </div>
-    <span class="nav-divider" aria-hidden="true"></span>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"></button>
   </nav>
 </header>
@@ -109,6 +107,27 @@
     </div>
   </section>
 
+  <section id="pen" class="panel">
+    <div class="section-head">
+      <h1 class="section-title">Pen and Paper</h1><span id="pen-count" class="section-count"></span>
+      <label class="search" for="pen-search"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" id="pen-search" placeholder="Search" autocomplete="off" spellcheck="false"><kbd class="search-key" aria-hidden="true">/</kbd></label>
+      <div id="pen-view" class="view-toggle" role="group" aria-label="View"><button type="button" data-view="tiles" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Tiles</button><button type="button" data-view="timeline" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 1.5v13"/><circle cx="3.5" cy="4" r="1.6" fill="currentColor"/><circle cx="3.5" cy="12" r="1.6" fill="currentColor"/><path d="M7 4h7M7 12h7"/></svg>Timeline</button></div>
+    </div>
+    <p class="section-intro">Mathematics worked out by hand, scanned the day it was done.</p>
+    <div id="pen-topics" class="topic-chips" role="toolbar" aria-label="Filter by topic" hidden></div>
+    <div id="pen-list" class="notes-list" data-empty="Nothing here yet."></div>
+    <div id="pen-tracker" class="pen-tracker"></div>
+
+    <div id="pen-detail" class="notes-detail" hidden>
+      <button id="back-to-pen" class="back-link">&larr; Back to pen and paper</button>
+      <h3 id="pen-title" class="note-title"></h3>
+      <p id="pen-meta" class="note-meta"></p>
+      <div id="pen-downloads" class="note-downloads"></div>
+      <div id="pen-pdf-viewer" class="pdf-viewer"></div>
+      <div id="pen-comments" class="comments"></div>
+    </div>
+  </section>
+
   <section id="misc" class="panel">
     <div class="section-head">
       <h1 class="section-title">Miscellaneous</h1><span id="misc-count" class="section-count"></span>
@@ -140,10 +159,11 @@
 <button type="button" id="view-counter" class="view-counter" title="Click for visit statistics" hidden></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/thumbs.js?v=4"></script>
-<script src="js/timeline.js?v=6"></script>
+<script src="js/thumbs.js?v=5"></script>
+<script src="js/timeline.js?v=7"></script>
+<script src="js/pen-tracker.js?v=1"></script>
 <script src="js/notes-graph.js?v=6"></script>
-<script src="js/app.js?v=sbx17"></script>
+<script src="js/app.js?v=pen1"></script>
 <script src="js/views.js?v=5"></script>
 </body>
 </html>

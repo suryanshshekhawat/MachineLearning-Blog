@@ -1,4 +1,4 @@
-const SECTIONS = ["articles", "projects", "notes", "publications", "misc", "about"];
+const SECTIONS = ["articles", "projects", "notes", "pen", "publications", "misc", "about"];
 const DEFAULT_SECTION = "notes";
 const IFRAME_ASSET_VERSION = "6";
 
@@ -98,13 +98,10 @@ function escapeHtml(s) {
 
 // "1 note", "7 notes" (plural is the section name: notes, articles, projects).
 function countLabel(n, plural) {
+  if (plural === "pen") return `${n} ${n === 1 ? "entry" : "entries"}`;
   if (plural === "misc") plural = "items";
   return `${n} ${n === 1 ? plural.slice(0, -1) : plural}`;
 }
-
-// Animated Mach-wave pixel field behind the header.
-const navBgEl = document.getElementById("nav-bg");
-if (navBgEl && siteHeaderEl && window.Thumbs) Thumbs.banner(navBgEl, siteHeaderEl);
 
 const navLinks = document.querySelectorAll(".nav-link");
 const panels = {};
@@ -133,6 +130,16 @@ const miscDownloadsEl = document.getElementById("misc-downloads");
 const miscPdfViewerEl = document.getElementById("misc-pdf-viewer");
 const miscCommentsEl = document.getElementById("misc-comments");
 const backToMiscBtn = document.getElementById("back-to-misc");
+
+const penListEl = document.getElementById("pen-list");
+const penDetailEl = document.getElementById("pen-detail");
+const penTitleEl = document.getElementById("pen-title");
+const penMetaEl = document.getElementById("pen-meta");
+const penDownloadsEl = document.getElementById("pen-downloads");
+const penPdfViewerEl = document.getElementById("pen-pdf-viewer");
+const penCommentsEl = document.getElementById("pen-comments");
+const penTrackerEl = document.getElementById("pen-tracker");
+const backToPenBtn = document.getElementById("back-to-pen");
 
 const projectsListEl = document.getElementById("projects-list");
 const projectDetailEl = document.getElementById("project-detail");
@@ -581,7 +588,7 @@ function renderComments(kind, id, containerEl) {
 // Shared by any section that's just "a list of PDFs with downloads and comments"
 // (notes, articles). Projects are structurally different (composed blocks), so
 // they get their own logic further down.
-function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, downloadsEl, pdfViewerEl, commentsEl, backBtn }) {
+function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl, downloadsEl, pdfViewerEl, commentsEl, backBtn }) {
   let index = null;
   const pdfControls = initInlinePdfViewer(pdfViewerEl);
 
@@ -625,7 +632,7 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, downloa
 
   function matchesQuery(it) {
     if (!query) return true;
-    const hay = [it.title, it.label, it.summary, it.date, ...(it.topics || [])].filter(Boolean).join(" ").toLowerCase()
+    const hay = [it.title, it.label, it.summary, it.source, it.date, ...(it.topics || [])].filter(Boolean).join(" ").toLowerCase()
       .replace(/<[^>]*>/g, " ");
     return query.split(/\s+/).every(w => hay.includes(w));
   }
@@ -720,6 +727,14 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, downloa
     }
 
     titleEl.textContent = item.title;
+    if (metaEl) {
+      const bits = [];
+      if (item.source) bits.push(`Source: ${item.source}`);
+      if (item.topics && item.topics.length) bits.push(`Topic: ${item.topics.join(", ")}`);
+      if (item.date) bits.push(Timeline.formatDate(item.date));
+      if (item.pages) bits.push(`${item.pages} ${item.pages === 1 ? "page" : "pages"}`);
+      metaEl.textContent = bits.join(" · ");
+    }
 
     downloadsEl.innerHTML = "";
     if (item.pdf) {
@@ -761,7 +776,7 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, downloa
     return (await loadIndex()).some(x => x.id === id);
   }
 
-  return { showItem, enterList, has };
+  return { showItem, enterList, has, items: loadIndex };
 }
 
 const notesLibrary = createPdfLibrary({
@@ -786,6 +801,20 @@ const articlesLibrary = createPdfLibrary({
   pdfViewerEl: articlePdfViewerEl,
   commentsEl: articleCommentsEl,
   backBtn: backToArticlesBtn,
+});
+
+// Handwritten maths, scanned the day it was done (with the day-by-day tracker).
+const penLibrary = createPdfLibrary({
+  kind: "pen",
+  contentUrl: "content/pen.json",
+  listEl: penListEl,
+  detailEl: penDetailEl,
+  titleEl: penTitleEl,
+  metaEl: penMetaEl,
+  downloadsEl: penDownloadsEl,
+  pdfViewerEl: penPdfViewerEl,
+  commentsEl: penCommentsEl,
+  backBtn: backToPenBtn,
 });
 
 // Everything outside machine learning (maths notes, older write-ups).
@@ -1105,7 +1134,7 @@ async function route() {
   }
 
   showPanel(validSection);
-  document.body.classList.toggle("note-reading", ["notes", "articles", "misc"].includes(validSection) && !!sub);
+  document.body.classList.toggle("note-reading", ["notes", "articles", "misc", "pen"].includes(validSection) && !!sub);
   document.body.classList.toggle("project-reading", validSection === "projects" && !!sub);
 
   if (validSection === "notes") {
@@ -1122,6 +1151,16 @@ async function route() {
     } else {
       await articlesLibrary.enterList();
     }
+  }
+
+  if (validSection === "pen") {
+    if (sub) {
+      await penLibrary.showItem(sub);
+    } else {
+      await penLibrary.enterList();
+    }
+    penTrackerEl.hidden = !!sub;
+    if (!sub && window.PenTracker) PenTracker.render(penTrackerEl, await penLibrary.items(), id => { location.hash = `#pen/${id}`; });
   }
 
   if (validSection === "misc") {
