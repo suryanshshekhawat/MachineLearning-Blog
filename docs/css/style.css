@@ -163,6 +163,12 @@ a:focus-visible {
   transition: color 0.15s, border-color 0.15s;
 }
 
+.nav-link + .nav-link {
+  border-left: 1px solid var(--border-strong);
+  padding-left: 12px;
+  margin-left: 4px;
+}
+
 .nav-link:hover { color: var(--ink); }
 
 .nav-link.active,
