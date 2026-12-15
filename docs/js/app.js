@@ -588,7 +588,7 @@ function renderComments(kind, id, containerEl) {
 // Shared by any section that's just "a list of PDFs with downloads and comments"
 // (notes, articles). Projects are structurally different (composed blocks), so
 // they get their own logic further down.
-function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl, downloadsEl, pdfViewerEl, commentsEl, backBtn }) {
+function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl, downloadsEl, pdfViewerEl, commentsEl, backBtn, draw: customDraw }) {
   let index = null;
   const pdfControls = initInlinePdfViewer(pdfViewerEl);
 
@@ -710,7 +710,7 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl,
       ? (listEl.dataset.empty || `No ${kind} here yet.`)
       : query ? `Nothing matches “${escapeHtml(searchEl.value.trim())}”.` : `No ${kind} here yet.`;
     // Tiles by default; in graph view the list underneath is hidden.
-    const draw = viewSwitch.get() === "tiles" ? Timeline.renderCards : Timeline.render;
+    const draw = customDraw || (viewSwitch.get() === "tiles" ? Timeline.renderCards : Timeline.render);
     draw(listEl, items, id => { location.hash = `#${kind}/${id}`; }, empty);
 
     lastRender = [items, allItems, empty];
@@ -731,7 +731,6 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl,
       const bits = [];
       if (item.source) bits.push(`Source: ${item.source}`);
       if (item.topics && item.topics.length) bits.push(`Topic: ${item.topics.join(", ")}`);
-      if (item.date) bits.push(Timeline.formatDate(item.date));
       if (item.pages) bits.push(`${item.pages} ${item.pages === 1 ? "page" : "pages"}`);
       metaEl.textContent = bits.join(" · ");
     }
@@ -815,6 +814,7 @@ const penLibrary = createPdfLibrary({
   pdfViewerEl: penPdfViewerEl,
   commentsEl: penCommentsEl,
   backBtn: backToPenBtn,
+  draw: (el, items, onOpen, empty) => PenPapers.render(el, items, onOpen, empty),
 });
 
 // Everything outside machine learning (maths notes, older write-ups).

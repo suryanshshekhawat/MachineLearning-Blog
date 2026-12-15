@@ -1,34 +1,31 @@
 [
   {
     "id": "pen-2026-12-11",
-    "title": "Chapter 1: Introduction",
+    "title": "11 December 2026",
     "date": "2026-12-11",
     "topics": ["Real Analysis"],
     "source": "Terence Tao, Analysis I",
     "pages": 12,
-    "summary": "What analysis is (real, complex, harmonic and functional) and why it needs care: worked examples where rules applied blindly give absurd results, from dividing by zero and divergent series to swapping sums, integrals, limits and derivatives, l'Hôpital's rule and the length of a staircase.",
     "thumb": "img/pen/2026-12-11.jpg",
     "pdf": "downloads/pen-2026-12-11.pdf"
   },
   {
     "id": "pen-2026-12-12",
-    "title": "Chapter 2: Peano Axioms and Addition",
+    "title": "12 December 2026",
     "date": "2026-12-12",
     "topics": ["Real Analysis"],
     "source": "Terence Tao, Analysis I",
     "pages": 8,
-    "summary": "The Peano axioms, induction and recursive definitions; addition of natural numbers (commutative, associative, cancellation law), positive numbers, and the definition of order.",
     "thumb": "img/pen/2026-12-12.jpg",
     "pdf": "downloads/pen-2026-12-12.pdf"
   },
   {
     "id": "pen-2026-12-13",
-    "title": "Chapter 2: Order and Strong Induction",
+    "title": "13 December 2026",
     "date": "2026-12-13",
     "topics": ["Real Analysis"],
     "source": "Terence Tao, Analysis I",
     "pages": 2,
-    "summary": "Finishing the basic properties of order on the natural numbers, trichotomy of order, and the strong principle of induction.",
     "thumb": "img/pen/2026-12-13.jpg",
     "pdf": "downloads/pen-2026-12-13.pdf"
   }

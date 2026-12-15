@@ -1,6 +1,11 @@
-// Green day-by-day tracker for the Pen and Paper section: one grid per year,
-// one square per day, shaded by how many pages were written that day. Weeks run
-// Monday to Sunday, left to right. A square with an entry opens it.
+// Pen and Paper section.
+//
+// PenPapers: the list, one sheet of paper per entry (its first page) with the
+// date and topic tag underneath.
+//
+// PenTracker: green day-by-day tracker, one grid per year, one square per day,
+// shaded by how many pages were written that day. Weeks run Monday to Sunday,
+// left to right. A square with an entry opens it.
 (function () {
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DAY_MS = 86400000;
@@ -84,5 +89,22 @@
     el.querySelectorAll(".pt-scroll").forEach(sc => { sc.scrollLeft = sc.scrollWidth; });
   }
 
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dotted = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : (d || ""); };
+
+  function renderPapers(el, items, onOpen, empty = "Nothing here yet.") {
+    el.classList.remove("timeline", "cards", "tl-wide");
+    el.classList.add("papers");
+    if (!items.length) { el.innerHTML = `<p class="list-empty">${esc(empty)}</p>`; return; }
+    el.innerHTML = items.map(it => `
+      <button type="button" class="paper" data-id="${esc(it.id)}">
+        <span class="paper-sheet">${it.thumb ? `<img src="${esc(it.thumb)}" alt="First page, ${esc(dotted(it.date))}" loading="lazy">` : ""}</span>
+        <span class="paper-date">${esc(dotted(it.date))}</span>
+        <span class="paper-tags">${(it.topics || []).map(t => `<span class="paper-tag">${esc(t)}</span>`).join("")}</span>
+      </button>`).join("");
+    el.querySelectorAll(".paper").forEach(b => b.addEventListener("click", () => onOpen(b.dataset.id)));
+  }
+
+  window.PenPapers = { render: renderPapers };
   window.PenTracker = { render };
 })();

@@ -92,7 +92,6 @@
           ${Thumbs.html(item)}
           <span class="tl-text">
             <span class="tl-title">${title}${item.status ? ` ${statusHtml(item.status, false)}` : ""}</span>
-            ${item.source ? `<span class="item-source">${esc(item.source)}</span>` : ""}
             <span class="tl-summary">${item.summary}</span>
           </span>
         </button>
@@ -197,7 +196,6 @@
             ${date && date !== label ? `<span class="card-date">${esc(date)}</span>` : ""}
           </span>
           <span class="card-title">${title}</span>
-          ${item.source ? `<span class="item-source">${esc(item.source)}</span>` : ""}
           <span class="card-summary">${item.summary}</span>
         </span>
       </button>`;
