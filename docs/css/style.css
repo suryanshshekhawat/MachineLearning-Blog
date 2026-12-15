@@ -1861,6 +1861,7 @@ body.modal-open { overflow: hidden; }
 }
 
 .paper-sheet {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 553 / 792;
@@ -1878,6 +1879,18 @@ body.modal-open { overflow: hidden; }
 .paper:focus-visible .paper-sheet {
   transform: translateY(-2px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.paper-count {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(24, 24, 27, 0.82);
+  border-radius: 999px;
 }
 
 .paper-date { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
