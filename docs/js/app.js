@@ -1,4 +1,4 @@
-const SECTIONS = ["articles", "projects", "notes", "pen", "publications", "misc", "about"];
+const SECTIONS = ["articles", "projects", "notes", "pen", "videos", "publications", "misc", "about"];
 const DEFAULT_SECTION = "notes";
 const IFRAME_ASSET_VERSION = "6";
 
@@ -136,6 +136,12 @@ const penPdfViewerEl = document.getElementById("pen-pdf-viewer");
 const penCommentsEl = document.getElementById("pen-comments");
 const penTrackerEl = document.getElementById("pen-tracker");
 const backToPenBtn = document.getElementById("back-to-pen");
+const videosListEl = document.getElementById("videos-list");
+const videosDetailEl = document.getElementById("videos-detail");
+const videosTitleEl = document.getElementById("videos-title");
+const videosPlayerEl = document.getElementById("videos-player");
+const videosCommentsEl = document.getElementById("videos-comments");
+const backToVideosBtn = document.getElementById("back-to-videos");
 
 const projectsListEl = document.getElementById("projects-list");
 const projectDetailEl = document.getElementById("project-detail");
@@ -981,6 +987,8 @@ function renderProjectBlock(block) {
     return wrap;
   }
 
+  if (block.type === "video") return Videos.player(block.id, block.title);
+
   if (block.type === "pdf-inline") {
     const mount = document.createElement("div");
     mount.className = "pdf-viewer";
@@ -1125,6 +1133,36 @@ function showPanel(section) {
   setActiveNav(section);
 }
 
+let videosCache = null;
+async function loadVideos() {
+  if (!videosCache) videosCache = await fetchJSON("content/videos.json");
+  return videosCache;
+}
+
+async function enterVideosList() {
+  const items = await loadVideos();
+  const countEl = document.getElementById("videos-count");
+  if (countEl) countEl.textContent = countLabel(items.length, "videos");
+  Videos.render(videosListEl, items, id => { location.hash = `#videos/${id}`; }, videosListEl.dataset.empty);
+  videosListEl.hidden = false;
+  videosDetailEl.hidden = true;
+  videosPlayerEl.innerHTML = "";
+  videosCommentsEl.innerHTML = "";
+}
+
+async function showVideo(id) {
+  const item = (await loadVideos()).find(x => x.id === id);
+  if (!item) return enterVideosList();
+  videosTitleEl.textContent = item.title;
+  videosPlayerEl.innerHTML = "";
+  videosPlayerEl.appendChild(Videos.player(item.youtube, item.title));
+  videosListEl.hidden = true;
+  videosDetailEl.hidden = false;
+  renderComments("videos", id, videosCommentsEl);
+}
+
+backToVideosBtn.addEventListener("click", () => { location.hash = "#videos"; });
+
 async function route() {
   const hash = location.hash.replace(/^#/, "");
   const [section, sub] = hash.split("/");
@@ -1137,7 +1175,7 @@ async function route() {
   }
 
   showPanel(validSection);
-  document.body.classList.toggle("note-reading", ["notes", "articles", "misc", "pen"].includes(validSection) && !!sub);
+  document.body.classList.toggle("note-reading", ["notes", "articles", "misc", "pen", "videos"].includes(validSection) && !!sub);
   document.body.classList.toggle("project-reading", validSection === "projects" && !!sub);
 
   if (validSection === "notes") {
@@ -1164,6 +1202,11 @@ async function route() {
     }
     penTrackerEl.hidden = !!sub;
     if (!sub && window.PenTracker) PenTracker.render(penTrackerEl, await penLibrary.items(), id => { location.hash = `#pen/${id}`; });
+  }
+
+  if (validSection === "videos") {
+    if (sub) await showVideo(sub);
+    else await enterVideosList();
   }
 
   if (validSection === "misc") {

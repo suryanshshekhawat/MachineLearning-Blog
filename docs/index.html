@@ -6,7 +6,7 @@
 <title>Notebook</title>
 <link rel="icon" href="img/favicon.svg?v=2" type="image/svg+xml">
 <script src="js/theme.js?v=3"></script>
-<link rel="stylesheet" href="css/style.css?v=kind1">
+<link rel="stylesheet" href="css/style.css?v=video3">
 </head>
 <body>
 
@@ -22,6 +22,7 @@
       <button class="nav-link" data-section="projects">Projects</button>
       <button class="nav-link" data-section="notes">ML Notes</button>
       <button class="nav-link" data-section="pen">Pen and Paper</button>
+      <button class="nav-link" data-section="videos">Videos</button>
       <button class="nav-link" data-section="publications">Publications</button>
       <button class="nav-link" data-section="misc">Misc</button>
       <button class="nav-link" data-section="about">About</button>
@@ -125,6 +126,20 @@
     </div>
   </section>
 
+  <section id="videos" class="panel">
+    <div class="section-head">
+      <h1 class="section-title">Videos</h1><span id="videos-count" class="section-count"></span>
+    </div>
+    <div id="videos-list" data-empty="No videos yet."></div>
+
+    <div id="videos-detail" class="notes-detail" hidden>
+      <button id="back-to-videos" class="back-link">&larr; Back to videos</button>
+      <h3 id="videos-title" class="note-title"></h3>
+      <div id="videos-player"></div>
+      <div id="videos-comments" class="comments"></div>
+    </div>
+  </section>
+
   <section id="misc" class="panel">
     <div class="section-head">
       <h1 class="section-title">Miscellaneous</h1><span id="misc-count" class="section-count"></span>
@@ -156,11 +171,12 @@
 <button type="button" id="view-counter" class="view-counter" title="Click for visit statistics" hidden></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="js/covers.js?v=2"></script>
+<script src="js/covers.js?v=4"></script>
 <script src="js/timeline.js?v=9"></script>
+<script src="js/videos.js?v=1"></script>
 <script src="js/pen.js?v=4"></script>
 <script src="js/notes-graph.js?v=7"></script>
-<script src="js/app.js?v=proj2"></script>
+<script src="js/app.js?v=video1"></script>
 <script src="js/views.js?v=5"></script>
 </body>
 </html>

@@ -806,11 +806,72 @@ body.project-reading #content {
   left: 8px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 4px 6px;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: #ffffff;
-  background: rgba(24, 24, 27, 0.82);
+  background: rgba(24, 24, 27, 0.86);
   border-radius: 999px;
+}
+
+/* Software: an app window around the screenshot. */
+.cover-window,
+.cover-board { aspect-ratio: 5 / 4; }
+
+.cover-window {
+  display: flex;
+  flex-direction: column;
+  background: #101014;
+  border-color: #3a3a41;
+  border-radius: 8px;
+}
+
+.cw-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 9px;
+  flex-shrink: 0;
+  background: #26262b;
+  border-bottom: 1px solid #3a3a41;
+}
+
+.cw-bar i { width: 9px; height: 9px; background: #5a5a63; border-radius: 50%; }
+.cw-bar i:nth-child(1) { background: #ff5f57; }
+.cw-bar i:nth-child(2) { background: #febc2e; }
+.cw-bar i:nth-child(3) { background: #28c840; }
+
+.cw-bar .cover-kind {
+  position: static;
+  margin-left: auto;
+  padding: 2px 9px 2px 7px;
+  color: #d4d4d8;
+  background: transparent;
+  border: 1px solid #4a4a52;
+}
+
+.cw-body { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; background: #ffffff; }
+.cover-window.cover-video .cw-body { background: #000; }
+.cover-window .cover-count { top: auto; bottom: 8px; }
+
+/* Hardware: a board card around the diagram. */
+.cover-board { background: #ffffff; }
+.cover-board img { object-fit: contain; object-position: center; padding: 34px 6px 6px; }
+
+/* A video: its thumbnail, whole, with a play mark. */
+.cover-video img { object-fit: contain; object-position: center; background: #000; }
+.cover-video .cw-body::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  background: rgba(24, 24, 27, 0.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23fff'/%3E%3C/svg%3E") center / 26px no-repeat;
+  border-radius: 50%;
 }
 
 /* ---- Timeline lists (js/timeline.js) ---- */
@@ -903,9 +964,11 @@ body.project-reading #content {
 
 .tl-card .cover-count,
 .tl-card .cover-kind,
+.tl-card .cw-bar,
 .tl-card .cover-text,
 .graph-node .cover-count,
 .graph-node .cover-kind,
+.graph-node .cw-bar,
 .graph-node .cover-text { display: none; }
 
 .tl-card:hover .cover,
@@ -2008,3 +2071,82 @@ a.pt-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .vd-tick { font-size: 10px; fill: var(--muted); }
 
 .vd-small { margin: 10px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+/* Videos: a tile per video, and the player. */
+.videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px 24px;
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.video-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.video-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  color: #ffffff;
+  background: rgba(24, 24, 27, 0.78);
+  border-radius: 50%;
+}
+
+.video-play svg { margin-left: 2px; }
+
+.video-card:hover .video-thumb,
+.video-card:focus-visible .video-thumb {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.video-title { font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+
+.video-player { max-width: 900px; margin: 0 0 28px; }
+
+.video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  border-radius: 6px;
+}
+
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.video-link { display: inline-block; margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+
+.tl-card .cover-video .cw-body::after,
+.graph-node .cover-video .cw-body::after { display: none; }
+.tl-card .cover-board img,
+.graph-node .cover-board img { padding: 0; }

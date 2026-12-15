@@ -150,7 +150,7 @@
     "id": "air-sonar",
     "kind": "software",
     "pages": 22,
-    "thumb": "img/covers/air-sonar.jpg",
+    "thumb": "img/covers/air-sonar-gui.jpg",
     "title": "Real-Time Air Sonar on a Laptop",
     "date": "2026-12-15",
     "summary": "A real-time sonar built from a laptop's speakers and microphone: a chirp is transmitted, the echo is matched-filtered, and the distance is shown live on a waterfall and tracker display. Checked against a tape measure.",
@@ -179,7 +179,7 @@
     "id": "medishelf",
     "kind": "hardware",
     "pages": 37,
-    "thumb": "img/covers/medishelf.jpg",
+    "thumb": "img/covers/medishelf-system.jpg",
     "title": "Smart Medicine Shelf (MediShelf), Implementation Plan",
     "date": "2026-12-15",
     "summary": "An implementation plan for a smart medicine shelf that uses load cells to detect when a pill is taken: design decisions, risk register, stakeholders, project timeline and cost estimates.",
@@ -230,6 +230,25 @@
       {
         "type": "pdf-inline",
         "src": "downloads/paper-constant-approximations.pdf"
+      }
+    ]
+  },
+  {
+    "id": "tower-defense-java",
+    "kind": "software",
+    "label": "Java",
+    "video": "EVzs-LDUL9I",
+    "title": "Tower Defense Game for an in-semester Java Project",
+    "summary": "A tower defense game written in Java for an in-semester object-oriented programming project. Gameplay video for now.",
+    "blocks": [
+      {
+        "type": "text",
+        "html": "<h1>Tower Defense Game for an in-semester Java Project</h1><p class=\"project-meta\">In-semester object-oriented programming project in Java. Video only for now.</p>"
+      },
+      {
+        "type": "video",
+        "id": "EVzs-LDUL9I",
+        "title": "Tower Defense Game for an in-semester Java Project"
       }
     ]
   }
