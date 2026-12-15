@@ -95,5 +95,41 @@
     "summary": "Zeno's dichotomy and Achilles paradoxes, geometric series, Democritus' pyramid volume, Eudoxus' method of exhaustion, Archimedes' quadrature of the parabola and St. Vincent's geometric series.",
     "pages": 7,
     "pdf": "downloads/notes-ad-infinitum.pdf"
+  },
+  {
+    "id": "introductory-neurobiology",
+    "label": "Neurobiology",
+    "topics": ["Biology", "Neuroscience"],
+    "title": "Introductory Neurobiology",
+    "summary": "Functions of the central nervous system, brain and spinal cord anatomy, motor and sensory neurons, and how polio and shingles attack them.",
+    "pages": 7,
+    "pdf": "downloads/notes-introductory-neurobiology.pdf"
+  },
+  {
+    "id": "graph-theory",
+    "label": "Graph Theory",
+    "topics": ["Mathematics", "Discrete Mathematics", "Graph Theory"],
+    "title": "Graph Theory",
+    "summary": "Discrete mathematics: definitions, notation, lemmas, theorems, corollaries, properties and algorithms for graphs.",
+    "pages": 10,
+    "pdf": "downloads/notes-graph-theory.pdf"
+  },
+  {
+    "id": "induction-recursion",
+    "label": "Induction",
+    "topics": ["Mathematics", "Discrete Mathematics"],
+    "title": "Induction and Recursion",
+    "summary": "Discrete mathematics: induction, recurrence relations and how to solve them, with definitions, theorems and properties.",
+    "pages": 3,
+    "pdf": "downloads/notes-induction-recursion.pdf"
+  },
+  {
+    "id": "generating-functions",
+    "label": "Generating Fn",
+    "topics": ["Mathematics", "Discrete Mathematics", "Combinatorics"],
+    "title": "Generating Functions",
+    "summary": "Discrete mathematics: generating functions as formal power series, with definitions, theorems and properties.",
+    "pages": 3,
+    "pdf": "downloads/notes-generating-functions.pdf"
   }
 ]

@@ -239,16 +239,59 @@
     "label": "Java",
     "video": "EVzs-LDUL9I",
     "title": "Tower Defense Game for an in-semester Java Project",
-    "summary": "A tower defense game written in Java for an in-semester object-oriented programming project. Gameplay video for now.",
+    "summary": "A tower defense game written in Java for an in-semester object-oriented programming project. Gameplay video and the project report.",
     "blocks": [
       {
         "type": "text",
-        "html": "<h1>Tower Defense Game for an in-semester Java Project</h1><p class=\"project-meta\">In-semester object-oriented programming project in Java. Video only for now.</p>"
+        "html": "<h1>Tower Defense Game for an in-semester Java Project</h1><p class=\"project-meta\">In-semester object-oriented programming project in Java (INFO1113). Gameplay video and project report.</p>"
       },
       {
         "type": "video",
         "id": "EVzs-LDUL9I",
         "title": "Tower Defense Game for an in-semester Java Project"
+      },
+      {
+        "type": "downloads",
+        "items": [
+          {
+            "label": "Download the project report (PDF, 1 page)",
+            "href": "downloads/project-tower-defense-report.pdf",
+            "type": "report"
+          }
+        ]
+      },
+      {
+        "type": "pdf-inline",
+        "src": "downloads/project-tower-defense-report.pdf"
+      }
+    ]
+  },
+  {
+    "id": "catams",
+    "kind": "software",
+    "label": "SOFT3888",
+    "thumb": "img/covers/catams-architecture.jpg",
+    "pages": 50,
+    "title": "Casual Academic Time Allocation Management System (CATAMS)",
+    "summary": "Final report for a group software project: a web system for allocating and claiming casual academic teaching hours, covering the architecture, design decisions, testing, quality of work and group processes.",
+    "blocks": [
+      {
+        "type": "text",
+        "html": "<h1>Casual Academic Time Allocation Management System (CATAMS)</h1><p class=\"project-meta\">SOFT3888 Discipline Knowledge and Tools, University of Sydney. Group project with a client. In this copy of the report, the names of the other team members, the tutor and the client, student IDs and unikeys, and the private links are removed.</p>"
+      },
+      {
+        "type": "downloads",
+        "items": [
+          {
+            "label": "Download the report (PDF, 50 pages)",
+            "href": "downloads/project-catams.pdf",
+            "type": "report"
+          }
+        ]
+      },
+      {
+        "type": "pdf-inline",
+        "src": "downloads/project-catams.pdf"
       }
     ]
   }
