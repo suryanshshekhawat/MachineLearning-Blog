@@ -1,15 +1,15 @@
 // Light / dark theme. Loaded in <head> so the saved choice applies before
-// first paint. Light is the default; dark only when the visitor picks it.
+// first paint. Dark is the default; light only when the visitor picks it.
 (function () {
   const root = document.documentElement;
   const listeners = [];
 
   let saved = null;
   try { saved = localStorage.getItem("theme"); } catch (e) { /* storage blocked */ }
-  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+  root.dataset.theme = saved === "light" ? "light" : "dark";
 
   function current() {
-    return root.dataset.theme === "dark" ? "dark" : "light";
+    return root.dataset.theme === "light" ? "light" : "dark";
   }
 
   function notify() {
