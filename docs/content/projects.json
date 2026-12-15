@@ -1,7 +1,7 @@
 [
   {
     "id": "fl-secagg-dp-thesis",
-    "pages": 102,
+    "pages": 101,
     "thumb": "img/covers/fl-secagg-dp-thesis.jpg",
     "title": "Privacy-Preserving Federated Learning with Secure Aggregation",
     "date": "2026-09-01",
@@ -10,9 +10,9 @@
       { "type": "text", "html": "<h1>Building a Privacy-Preserving Federated Learning System with Secure Aggregation</h1><p class=\"project-meta\">Undergraduate thesis: Bachelor of Engineering (Honours), University of Sydney, MINT Research Group. Supervised by Dr. Ali Shakiba.</p><p>Wind farms don't want to share their sensor data with each other, and honestly, fair enough: it's commercially sensitive. So this thesis builds a system that trains one shared model across several wind farms' data without any of that data ever leaving home, then goes a step further so the training process itself can't be watched either.</p>" },
 
       { "type": "downloads", "items": [
-        { "label": "Download the thesis (PDF, 102 pages)", "href": "downloads/thesis.pdf", "type": "thesis" }
+        { "label": "Download the thesis (PDF, 101 pages)", "href": "downloads/thesis.pdf", "type": "thesis" }
       ] },
-      { "type": "collapsible-pdf", "label": "Read the thesis (102 pages)", "src": "downloads/thesis.pdf" },
+      { "type": "collapsible-pdf", "label": "Read the thesis (101 pages)", "src": "downloads/thesis.pdf" },
 
       { "type": "tldr", "items": [
         "Wind farm operators each sit on rich turbine sensor data, but competitive and legal reasons keep it siloed. Individually too small to train much, collectively plenty.",
@@ -116,7 +116,7 @@
 
       { "type": "text", "html": "<p><strong>Code and data.</strong> The code, every result file and the figures are in the <a href=\"https://github.com/mint-research/26-Suryansh\" target=\"_blank\" rel=\"noopener\">project repository</a>. It does not include the CARE data: download version 6 from <a href=\"https://zenodo.org/records/15846963\" target=\"_blank\" rel=\"noopener\">Zenodo (record 15846963)</a>; the repository README gives the checksum and the steps to rerun everything.</p>"},
 
-      { "type": "collapsible-pdf", "label": "Read the thesis (102 pages)", "src": "downloads/thesis.pdf" },
+      { "type": "collapsible-pdf", "label": "Read the thesis (101 pages)", "src": "downloads/thesis.pdf" },
       { "type": "collapsible-pdf", "label": "Read the full literature review (36 pages)", "src": "downloads/thesis-literature-review.pdf" }
     ]
   }
