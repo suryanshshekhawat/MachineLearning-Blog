@@ -1,18 +1,16 @@
 [
   {
     "id": "fl-secagg-dp-thesis",
-    "pages": 101,
-    "thumb": "img/covers/fl-secagg-dp-thesis.jpg",
+    "kind": "software",
+    "label": "Project",
+    "thumb": "img/covers/fl-secagg-dp-thesis-sim.jpg",
     "title": "Privacy-Preserving Federated Learning with Secure Aggregation",
     "date": "2026-09-01",
     "summary": "Undergraduate thesis: federated learning + secure aggregation + differential privacy, applied to wind farm SCADA telemetry. Small interactive diagrams build up to the real protocol visualiser, embedded live.",
     "blocks": [
       { "type": "text", "html": "<h1>Building a Privacy-Preserving Federated Learning System with Secure Aggregation</h1><p class=\"project-meta\">Undergraduate thesis: Bachelor of Engineering (Honours), University of Sydney, MINT Research Group. Supervised by Dr. Ali Shakiba.</p><p>Wind farms don't want to share their sensor data with each other, and honestly, fair enough: it's commercially sensitive. So this thesis builds a system that trains one shared model across several wind farms' data without any of that data ever leaving home, then goes a step further so the training process itself can't be watched either.</p>" },
 
-      { "type": "downloads", "items": [
-        { "label": "Download the thesis (PDF, 101 pages)", "href": "downloads/thesis.pdf", "type": "thesis" }
-      ] },
-      { "type": "collapsible-pdf", "label": "Read the thesis (101 pages)", "src": "downloads/thesis.pdf" },
+      { "type": "text", "html": "<p class=\"project-meta\">The finished thesis is its own entry: <a href=\"#projects/thesis-document\">read or download it (101 pages)</a>.</p>" },
 
       { "type": "tldr", "items": [
         "Wind farm operators each sit on rich turbine sensor data, but competitive and legal reasons keep it siloed. Individually too small to train much, collectively plenty.",
@@ -82,7 +80,7 @@
 
       {"type": "chapter", "number": "06", "id": "progress", "title": "Where the thesis stands"},
 
-      {"type": "text", "html": "<p><strong>Update, December 2026:</strong> the final thesis is now available. You can read or download it at the top of this page, or with the buttons at the end of this section. The progress note below is kept as it was written in October.</p>"},
+      {"type": "text", "html": "<p><strong>Update, December 2026:</strong> the final thesis is now available. You can read or download it from its own entry in Projects, linked at the top of this page. The progress note below is kept as it was written in October.</p>"},
 
       {"type": "text", "html": "<p class=\"project-meta\">Progress note, 13 October 2026. A working update, not thesis text. The research questions below are my current framing, and my supervisor has not yet signed off their wording.</p><p>These are the two questions I am working to, in a sharper form than the proposal I started from (the introduction above still uses the original wording).</p><p>RQ1: how can secure aggregation be integrated into federated learning for cross-silo wind-turbine SCADA regression, and what does it cost in accuracy, computation and robustness to client dropout?</p><p>RQ2: what privacy-utility trade-off do secure aggregation and distributed differential privacy give, relative to centralised and local-only baselines, and how much of the gap is due to data heterogeneity rather than privacy?</p>"},
 
@@ -116,12 +114,41 @@
 
       { "type": "text", "html": "<p><strong>Code and data.</strong> The code, every result file and the figures are in the <a href=\"https://github.com/mint-research/26-Suryansh\" target=\"_blank\" rel=\"noopener\">project repository</a>. It does not include the CARE data: download version 6 from <a href=\"https://zenodo.org/records/15846963\" target=\"_blank\" rel=\"noopener\">Zenodo (record 15846963)</a>; the repository README gives the checksum and the steps to rerun everything.</p>"},
 
-      { "type": "collapsible-pdf", "label": "Read the thesis (101 pages)", "src": "downloads/thesis.pdf" },
       { "type": "collapsible-pdf", "label": "Read the full literature review (36 pages)", "src": "downloads/thesis-literature-review.pdf" }
     ]
   },
   {
+    "id": "thesis-document",
+    "kind": "document",
+    "pages": 101,
+    "thumb": "img/covers/fl-secagg-dp-thesis.jpg",
+    "title": "Thesis: Privacy-Preserving Federated Learning with Secure Aggregation",
+    "date": "2026-12-15",
+    "summary": "The final undergraduate thesis (Bachelor of Engineering Honours, University of Sydney, MINT Research Group).",
+    "blocks": [
+      {
+        "type": "text",
+        "html": "<h1>Privacy-Preserving Federated Learning with Secure Aggregation</h1><p class=\"project-meta\">Undergraduate thesis: Bachelor of Engineering (Honours), University of Sydney, MINT Research Group. The interactive write-up is <a href=\"#projects/fl-secagg-dp-thesis\">its own entry</a>.</p>"
+      },
+      {
+        "type": "downloads",
+        "items": [
+          {
+            "label": "Download the thesis (PDF, 101 pages)",
+            "href": "downloads/thesis.pdf",
+            "type": "thesis"
+          }
+        ]
+      },
+      {
+        "type": "pdf-inline",
+        "src": "downloads/thesis.pdf"
+      }
+    ]
+  },
+  {
     "id": "air-sonar",
+    "kind": "software",
     "pages": 22,
     "thumb": "img/covers/air-sonar.jpg",
     "title": "Real-Time Air Sonar on a Laptop",
@@ -143,14 +170,14 @@
         ]
       },
       {
-        "type": "collapsible-pdf",
-        "label": "Read the report (22 pages)",
+        "type": "pdf-inline",
         "src": "downloads/project-air-sonar.pdf"
       }
     ]
   },
   {
     "id": "medishelf",
+    "kind": "hardware",
     "pages": 37,
     "thumb": "img/covers/medishelf.jpg",
     "title": "Smart Medicine Shelf (MediShelf), Implementation Plan",
@@ -172,14 +199,14 @@
         ]
       },
       {
-        "type": "collapsible-pdf",
-        "label": "Read the report (37 pages)",
+        "type": "pdf-inline",
         "src": "downloads/project-medishelf.pdf"
       }
     ]
   },
   {
     "id": "constant-approximations",
+    "kind": "maths",
     "pages": 5,
     "thumb": "img/covers/constant-approximations.jpg",
     "title": "A Rigorous Algorithmic Investigation for Constant Approximations via Expression Search",
@@ -201,8 +228,7 @@
         ]
       },
       {
-        "type": "collapsible-pdf",
-        "label": "Read the paper (5 pages)",
+        "type": "pdf-inline",
         "src": "downloads/paper-constant-approximations.pdf"
       }
     ]

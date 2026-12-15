@@ -800,6 +800,19 @@ body.project-reading #content {
   border-radius: 999px;
 }
 
+.cover-kind {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  color: #ffffff;
+  background: rgba(24, 24, 27, 0.82);
+  border-radius: 999px;
+}
+
 /* ---- Timeline lists (js/timeline.js) ---- */
 
 .timeline {
@@ -889,8 +902,10 @@ body.project-reading #content {
 }
 
 .tl-card .cover-count,
+.tl-card .cover-kind,
 .tl-card .cover-text,
 .graph-node .cover-count,
+.graph-node .cover-kind,
 .graph-node .cover-text { display: none; }
 
 .tl-card:hover .cover,

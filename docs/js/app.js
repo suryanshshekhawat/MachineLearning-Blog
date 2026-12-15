@@ -163,7 +163,7 @@ async function renderPdfInto(container, url, tokenHolder, zoom = 1) {
   const containerWidth = container.clientWidth - 16;
 
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-    if (token !== tokenHolder.value) return;
+    if (token !== tokenHolder.value || !container.isConnected) return;
 
     const page = await pdf.getPage(pageNum);
     const unscaledViewport = page.getViewport({ scale: 1 });
@@ -979,6 +979,13 @@ function renderProjectBlock(block) {
       wrap.appendChild(a);
     });
     return wrap;
+  }
+
+  if (block.type === "pdf-inline") {
+    const mount = document.createElement("div");
+    mount.className = "pdf-viewer";
+    initInlinePdfViewer(mount).load(block.src);
+    return mount;
   }
 
   if (block.type === "collapsible-pdf") {
