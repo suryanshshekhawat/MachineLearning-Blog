@@ -95,15 +95,5 @@
     "summary": "Zeno's dichotomy and Achilles paradoxes, geometric series, Democritus' pyramid volume, Eudoxus' method of exhaustion, Archimedes' quadrature of the parabola and St. Vincent's geometric series.",
     "pages": 7,
     "pdf": "downloads/notes-ad-infinitum.pdf"
-  },
-  {
-    "id": "constant-approximations",
-    "label": "Expression Search",
-    "topics": ["Mathematics", "Number Theory", "Experimental"],
-    "title": "A Rigorous Algorithmic Investigation for Constant Approximations via Expression Search",
-    "date": "December 2026",
-    "summary": "A depth-limited search that builds arithmetic expressions from a single base constant to approximate e, the golden ratio and pi, with the best expressions found and the memory limits on going deeper.",
-    "pages": 5,
-    "pdf": "downloads/paper-constant-approximations.pdf"
   }
 ]
