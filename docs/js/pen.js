@@ -98,7 +98,7 @@
     if (!items.length) { el.innerHTML = `<p class="list-empty">${esc(empty)}</p>`; return; }
     el.innerHTML = items.map(it => `
       <button type="button" class="paper" data-id="${esc(it.id)}">
-        <span class="paper-sheet">${it.thumb ? `<img src="${esc(it.thumb)}" alt="First page, ${esc(dotted(it.date))}" loading="lazy">` : ""}${it.pages ? `<span class="paper-count">${it.pages} ${it.pages === 1 ? "page" : "pages"}</span>` : ""}</span>
+        ${Covers.html(it)}
         <span class="paper-date">${esc(dotted(it.date))}</span>
         <span class="paper-tags">${(it.topics || []).map(t => `<span class="paper-tag">${esc(t)}</span>`).join("")}</span>
       </button>`).join("");

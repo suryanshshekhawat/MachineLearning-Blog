@@ -179,12 +179,11 @@
             <button type="button" class="graph-node${it.status ? ` is-${esc(it.status)}` : ""}" data-id="${esc(it.id)}"
               aria-label="${esc(it.title)}${it.status ? ` (${esc(it.status)})` : ""}"
               style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${NODE_H}px">
-              ${Thumbs.html(it)}
+              ${Covers.html(it)}
               <span class="graph-node-text">${label ? `<b>${esc(label)}</b>` : ""}<span>${esc(title)}</span></span>
               ${status}
             </button>`;
         }).join("")}`;
-      Thumbs.mount(canvas);
       paint();
     }
 

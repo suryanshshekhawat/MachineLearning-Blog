@@ -11,8 +11,8 @@
 // carries on as a dotted tail down past the branch. A lane is only drawn when
 // the list also has main-line entries.
 //
-// Cards: a plain grid of cards with a large tile, used where order doesn't
-// matter (Misc).
+// Cards: a grid of paper-sheet covers with their details underneath, used
+// where order doesn't matter.
 (function () {
   const TAIL = 48;    // dotted tail after the last entry
   const WIDE = 640;   // list width from which timeline entries are rows
@@ -89,7 +89,7 @@
         <span class="tl-node" aria-hidden="true" data-id="${esc(item.id)}" data-lane="${lane}" style="--lane:${lane};--tl-line:${LANE_COLORS[lane % LANE_COLORS.length]}"></span>
         <span class="tl-label">${esc(label)}</span>
         <button type="button" class="tl-card" data-id="${esc(item.id)}" aria-describedby="${popId}">
-          ${Thumbs.html(item)}
+          ${Covers.html(item)}
           <span class="tl-text">
             <span class="tl-title">${title}${item.status ? ` ${statusHtml(item.status, false)}` : ""}</span>
             <span class="tl-summary">${item.summary}</span>
@@ -170,7 +170,6 @@
     });
     el.style.setProperty("--lanes", lanes.size);
     el.innerHTML = `<svg class="tl-line" aria-hidden="true"></svg>${items.map(i => itemHtml(i, i.lane ? (lanes.get(i.lane) || 0) : 0)).join("")}`;
-    Thumbs.mount(el);
     el.querySelectorAll(".tl-card").forEach(btn => btn.addEventListener("click", () => onOpen(btn.dataset.id)));
     layout(el);
     if (!el._tlRO && "ResizeObserver" in window) {
@@ -188,7 +187,7 @@
     const date = formatDate(item.date);
     return `
       <button type="button" class="card" data-id="${esc(item.id)}">
-        ${Thumbs.html(item)}
+        ${Covers.html(item)}
         <span class="card-body">
           <span class="card-top">
             <span class="card-label">${esc(label)}</span>
@@ -208,7 +207,6 @@
       return;
     }
     el.innerHTML = items.map(cardHtml).join("");
-    Thumbs.mount(el);
     el.querySelectorAll(".card").forEach(btn => btn.addEventListener("click", () => onOpen(btn.dataset.id)));
   }
 
