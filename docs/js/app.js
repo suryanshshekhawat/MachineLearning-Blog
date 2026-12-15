@@ -61,14 +61,11 @@ if (window.siteTheme) {
   siteTheme.onChange(() => document.querySelectorAll(".project-iframe").forEach(applyWidgetTheme));
 }
 
-// Tiles / Timeline / Graph switch for a section. Tiles is the default; the
-// choice is remembered per section. onChange re-renders the section.
+// Tiles / Timeline / Graph switch for a section. Every section opens on tiles;
+// a choice lasts until the page is reloaded. onChange re-renders the section.
 function createViewSwitch(kind, panelEl, onChange) {
-  const VIEWS = ["tiles", "timeline", "graph"];
   const el = document.getElementById(`${kind}-view`);
-  const key = `${kind}:layout`;
   let view = "tiles";
-  try { const saved = localStorage.getItem(key); if (VIEWS.includes(saved)) view = saved; } catch { /* storage blocked */ }
 
   function sync() {
     panelEl.classList.toggle("view-graph", view === "graph");
@@ -79,7 +76,6 @@ function createViewSwitch(kind, panelEl, onChange) {
     el.querySelectorAll("button[data-view]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.view === view) return;
       view = b.dataset.view;
-      try { localStorage.setItem(key, view); } catch { /* storage blocked */ }
       sync();
       onChange();
     }));
