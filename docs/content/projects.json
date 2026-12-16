@@ -318,5 +318,29 @@
         "html": "<h1>COMP2017: A Hands-on Course in Unix, C and Systems Programming</h1><p class=\"project-meta\">COMP2017 Systems Programming, University of Sydney. Built from my own lecture and tutorial notes.</p><p>Notes are easier to remember when you can poke at them. This is my COMP2017 course as a workspace rather than a set of pages: each lesson is a short brief and a list of missions, and you do the missions in a simulated Unix terminal. Create directories, edit files in a vim or nano emulator, run git, compile and run real C, debug it with gdb, fork processes and run threads. A mission ticks off only when the work you did actually passes its check, and your files, history and progress are saved in your browser.</p><p>It covers the whole of the notes: the shell, vim, nano and git; C basics, pointers, memory and the heap; linked lists and files; headers, linking and Makefiles; signals and low-level I/O; processes, pipes and shared memory; threads, synchronisation and performance. The diagrams are redrawn from scratch rather than copied from the notes.</p><p>The terminal, compiler and debugger are simulations written for this page, so output can differ from a real machine in small ways (for example, process scheduling is deterministic here and not in real life). Treat it as a practice ground and check anything important against the lecture slides and a real Linux box. Dark and light themes are both available.</p><p><a href=\"#projects/comp2017/course\"><strong>Launch the course full screen</strong></a></p>"
       }
     ]
+  },
+  {
+    "id": "pacman-java",
+    "kind": "software",
+    "label": "Java",
+    "thumb": "img/covers/pacman-java.jpg",
+    "title": "Pacman in Java: Design Patterns in a Game",
+    "date": "2026-12-16",
+    "summary": "A Java Pacman game built for SOFT2201 to show three design patterns at work: Prototype for the pellets, State for the ghost modes and Strategy for how each ghost chases. Source code on GitHub.",
+    "blocks": [
+      {
+        "type": "text",
+        "html": "<h1>Pacman in Java: Design Patterns in a Game</h1><p class=\"project-meta\">SOFT2201 Software Construction and Design I, University of Sydney. A Java implementation of Pacman built around three design patterns, with a report on how the design requirements were met.</p>"
+      },
+      {
+        "type": "image",
+        "src": "projects/pacman-assets/pacman-gameplay.png",
+        "caption": "The game at the start of a round: Pac-Man, the four ghosts in their pen, and the READY! message."
+      },
+      {
+        "type": "text",
+        "html": "<p>I built this Pacman game for SOFT2201. The point of the project was less the game itself and more how it is put together: each part of the game maps onto a named design pattern, and the report in the repository explains how the design requirements were met.</p><ul><li><strong>Prototype</strong> creates the pellets. A registry holds a prototype of each pellet type, and new pellets, such as power pellets, are cloned from it.</li><li><strong>State</strong> drives the ghosts. Each ghost switches between chase, scatter and frightened states, and every state defines its own behaviour.</li><li><strong>Strategy</strong> decides how each ghost goes after Pac-Man. Blinky, Pinky, Inky and Clyde each have their own movement strategy, and the strategies can be swapped without touching the ghost itself.</li></ul><p>The code is Java, built with Gradle. The repository README gives the folder for each pattern, so you can go straight from the description to the classes.</p><p><a href=\"https://github.com/suryanshshekhawat/PacmanUsingJava\" target=\"_blank\" rel=\"noopener\"><strong>View the code on GitHub</strong></a></p>"
+      }
+    ]
   }
 ]
