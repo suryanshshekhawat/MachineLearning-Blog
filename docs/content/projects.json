@@ -281,5 +281,27 @@
         "src": "downloads/project-catams.pdf"
       }
     ]
+  },
+  {
+    "id": "comp2017",
+    "kind": "software",
+    "label": "COMP2017",
+    "thumb": "img/covers/comp2017-app.jpg",
+    "title": "COMP2017: Interactive Notes on Unix, Memory and Processes",
+    "date": "2026-12-16",
+    "summary": "My COMP2017 notes turned into a one-page interactive course: a course tree, a simulated Unix terminal, and step-through visualisers for pointers, the stack and heap, fork, signals and pipes.",
+    "blocks": [
+      {
+        "type": "text",
+        "html": "<h1>COMP2017: Interactive Notes on Unix, Memory and Processes</h1><p class=\"project-meta\">COMP2017 Systems Programming, University of Sydney. Built from my own lecture and tutorial notes.</p><p>Notes are easier to remember when you can poke at them. This is my COMP2017 course in one page: the tree on the left is the course, each lesson sits in the middle, and the terminal along the bottom is a small simulated Unix where you can try the commands as you read. Lessons tick themselves off as you run the commands, answer the checks and step through the visualisers, and your progress is saved in your browser.</p><p>The first version covers three chunks: <strong>Unix and the shell</strong>, <strong>Pointers and memory</strong> and <strong>Processes</strong> (fork, exec, wait, signals and pipes). Function pointers, linking, threads and the rest are listed in the tree as coming soon.</p>"
+      },
+      {
+        "type": "iframe",
+        "src": "projects/comp2017/index.html",
+        "height": 780,
+        "fixedHeightFrom": 1,
+        "caption": "Click a lesson in the tree. The terminal is a simulation (a small sandbox filesystem, nothing touches your machine) and the C examples are stepped through, not compiled. Examples and numbers are from the course notes; the diagrams are redrawn."
+      }
+    ]
   }
 ]
