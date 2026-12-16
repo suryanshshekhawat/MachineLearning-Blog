@@ -1,6 +1,6 @@
 const SECTIONS = ["articles", "projects", "notes", "pen", "videos", "publications", "misc", "about"];
 const DEFAULT_SECTION = "notes";
-const IFRAME_ASSET_VERSION = "7";
+const IFRAME_ASSET_VERSION = "8";
 
 // The top nav is sticky; keep its measured height in a CSS variable so other
 // sticky elements and scroll offsets can sit just below it.
@@ -943,6 +943,22 @@ function renderProjectBlock(block) {
     return wrap;
   }
 
+  if (block.type === "fullscreen") {
+    const card = document.createElement("div");
+    card.className = "project-launch";
+    const title = document.createElement("h2");
+    title.textContent = block.title || "Interactive course";
+    const text = document.createElement("p");
+    text.innerHTML = block.caption || "";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "project-launch-btn";
+    btn.textContent = block.button || "Launch full screen";
+    btn.addEventListener("click", () => openImmersive(block));
+    card.append(title, text, btn);
+    return card;
+  }
+
   if (block.type === "table") {
     const wrap = document.createElement("div");
     wrap.className = "project-table-wrap";
@@ -1101,6 +1117,46 @@ function renderProjectTabs(projectId, tabs, active) {
   return bar;
 }
 
+let immersiveEl = null;
+let immersiveBlock = null;
+
+function closeImmersive() {
+  if (!immersiveEl) return;
+  immersiveEl.remove();
+  immersiveEl = null;
+  immersiveBlock = null;
+  document.body.classList.remove("immersive-open");
+}
+
+function exitImmersive() {
+  const block = immersiveBlock;
+  closeImmersive();
+  location.hash = block && block.exit ? `#projects/${block.exit}` : "#projects";
+}
+
+function openImmersive(block) {
+  if (immersiveEl) return;
+  immersiveBlock = block;
+  const shell = document.createElement("div");
+  shell.className = "immersive";
+  const frame = document.createElement("iframe");
+  frame.className = "project-iframe immersive-frame";
+  frame.src = `${block.src}?v=${IFRAME_ASSET_VERSION}`;
+  frame.title = block.title || "Interactive course";
+  frame.addEventListener("load", () => {
+    applyWidgetTheme(frame);
+    try { frame.contentDocument.addEventListener("keydown", e => { if (e.key === "Escape") exitImmersive(); }); } catch { /* cross-origin */ }
+    try { frame.contentWindow.focus(); } catch { /* ignore */ }
+  });
+  shell.appendChild(frame);
+  document.body.appendChild(shell);
+  document.body.classList.add("immersive-open");
+  immersiveEl = shell;
+}
+
+window.exitImmersive = exitImmersive;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && immersiveEl) exitImmersive(); });
+
 async function showProject(projectId, tabId) {
   const projects = await loadProjectsIndex();
   const project = projects.find(p => p.id === projectId);
@@ -1109,6 +1165,10 @@ async function showProject(projectId, tabId) {
     projectDetailEl.hidden = true;
     return;
   }
+
+  project.blocks.forEach(b => {
+    if (b.type === "fullscreen" && !String(b.exit || "").startsWith(`${project.id}`)) b.exit = b.exit ? `${project.id}/${b.exit}` : project.id;
+  });
 
   const { header, tabs } = splitProjectTabs(project);
   const active = tabs.length ? (tabs.find(t => t.id === tabId) || tabs[0]) : null;
@@ -1139,6 +1199,9 @@ async function showProject(projectId, tabId) {
 
   setupProjectNav(shown);
   renderComments("projects", project.id, projectCommentsEl);
+
+  const launch = (active ? active.blocks : header).find(b => b.type === "fullscreen");
+  if (launch) openImmersive(launch);
 }
 
 async function enterProjectsList() {
@@ -1201,6 +1264,8 @@ async function route() {
   const hash = location.hash.replace(/^#/, "");
   const [section, sub, tab] = hash.split("/");
   const validSection = SECTIONS.includes(section) ? section : DEFAULT_SECTION;
+
+  closeImmersive();
 
   // Old links to maths notes and Cancelling Sequences (now under Misc).
   if (sub && (validSection === "notes" || validSection === "projects") && await miscLibrary.has(sub)) {

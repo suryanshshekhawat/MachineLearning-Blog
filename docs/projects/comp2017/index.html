@@ -59,7 +59,12 @@
 
   /* ---------- tree ---------- */
   #tree { overflow-y: auto; border-right: 1px solid var(--grid); background: var(--panel); padding: 18px 14px 24px; }
-  .tree-title { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; padding: 0 6px 8px; }
+  .tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 8px; }
+  .tree-title { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; }
+  .host-btns { display: flex; gap: 5px; }
+  .host-btn { background: var(--bg); color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 2px 9px; font-size: 0.74rem; }
+  .host-btn:hover { border-color: var(--accent); }
+  .host-exit { font-weight: 600; }
   .tree-progress { padding: 0 6px 14px; font-size: 0.8rem; color: var(--ink-soft); }
   .tp-bar { height: 5px; background: var(--grid); border-radius: 3px; overflow: hidden; margin-bottom: 5px; }
   .tp-bar i { display: block; height: 100%; background: var(--ok); transition: width 0.3s; }
@@ -307,6 +312,6 @@
 <script src="viz.js?v=3"></script>
 <script src="traces.js?v=1"></script>
 <script src="lessons.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -46,9 +46,31 @@
     updateFooter();
   }
 
+  let host = null;
+  try { if (window.parent !== window && typeof window.parent.exitImmersive === "function") host = window.parent; } catch (e) { host = null; }
+
+  function hostButtons() {
+    const box = el("div", "host-btns");
+    const theme = el("button", "host-btn", "");
+    theme.type = "button";
+    const dark = () => host.siteTheme && host.siteTheme.current() === "dark";
+    const sync = () => { theme.textContent = dark() ? "Light" : "Dark"; };
+    sync();
+    theme.onclick = () => { host.siteTheme.set(dark() ? "light" : "dark"); sync(); };
+    const exit = el("button", "host-btn host-exit", "Exit");
+    exit.type = "button";
+    exit.title = "Back to the project page (Esc)";
+    exit.onclick = () => host.exitImmersive();
+    box.append(theme, exit);
+    return box;
+  }
+
   function renderTree() {
     treeBox.innerHTML = "";
-    treeBox.appendChild(el("div", "tree-title", "COMP2017"));
+    const head = el("div", "tree-head");
+    head.appendChild(el("div", "tree-title", "COMP2017"));
+    if (host) head.appendChild(hostButtons());
+    treeBox.appendChild(head);
     const total = ORDER.length;
     const done = ORDER.filter(isDone).length;
     const prog = el("div", "tree-progress");

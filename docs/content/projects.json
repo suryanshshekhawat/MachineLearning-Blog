@@ -293,14 +293,29 @@
     "blocks": [
       {
         "type": "text",
-        "html": "<h1>COMP2017: Interactive Notes on Unix, Memory and Processes</h1><p class=\"project-meta\">COMP2017 Systems Programming, University of Sydney. Built from my own lecture and tutorial notes.</p><p>Notes are easier to remember when you can poke at them. This is my COMP2017 course in one page: the tree on the left is the course, each lesson sits in the middle, and the terminal along the bottom is a small simulated Unix where you can try the commands as you read. Lessons tick themselves off as you run the commands, answer the checks and step through the visualisers, and your progress is saved in your browser.</p><p>The first version covers three chunks: <strong>Unix and the shell</strong>, <strong>Pointers and memory</strong> and <strong>Processes</strong> (fork, exec, wait, signals and pipes). Function pointers, linking, threads and the rest are listed in the tree as coming soon.</p>"
+        "html": ""
       },
       {
-        "type": "iframe",
+        "type": "tab",
+        "id": "course",
+        "label": "Interactive course"
+      },
+      {
+        "type": "fullscreen",
+        "title": "COMP2017, full screen",
+        "caption": "The course opens as its own full-screen workspace: tree on the left, lesson in the middle, a simulated terminal along the bottom. Press Esc or Exit to come back.",
+        "button": "Launch full screen",
         "src": "projects/comp2017/index.html",
-        "height": 780,
-        "fixedHeightFrom": 1,
-        "caption": "Click a lesson in the tree. The terminal is a simulation (a small sandbox filesystem, nothing touches your machine) and the C examples are stepped through, not compiled. Examples and numbers are from the course notes; the diagrams are redrawn."
+        "exit": "notes"
+      },
+      {
+        "type": "tab",
+        "id": "notes",
+        "label": "Write-up"
+      },
+      {
+        "type": "text",
+        "html": "<h1>COMP2017: Interactive Notes on Unix, Memory and Processes</h1><p class=\"project-meta\">COMP2017 Systems Programming, University of Sydney. Built from my own lecture and tutorial notes.</p><p>Notes are easier to remember when you can poke at them. This is my COMP2017 course in one page: the tree on the left is the course, each lesson sits in the middle, and the terminal along the bottom is a small simulated Unix where you can try the commands as you read. Lessons tick themselves off as you run the commands, answer the checks and step through the visualisers, and your progress is saved in your browser.</p><p>The first version covers three chunks: <strong>Unix and the shell</strong>, <strong>Pointers and memory</strong> and <strong>Processes</strong> (fork, exec, wait, signals and pipes). Function pointers, linking, threads and the rest are listed in the tree as coming soon.</p><p><a href=\"#projects/comp2017/course\"><strong>Launch the course full screen</strong></a></p>"
       }
     ]
   }
