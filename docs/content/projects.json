@@ -287,9 +287,9 @@
     "kind": "software",
     "label": "COMP2017",
     "thumb": "img/covers/comp2017-app.jpg",
-    "title": "COMP2017: Interactive Notes on Unix, Memory and Processes",
+    "title": "COMP2017: A Hands-on Course in Unix, C and Systems Programming",
     "date": "2026-12-16",
-    "summary": "My COMP2017 notes turned into a one-page interactive course: a course tree, a simulated Unix terminal, and step-through visualisers for pointers, the stack and heap, fork, signals and pipes.",
+    "summary": "My COMP2017 notes turned into a hands-on course: missions you complete in a simulated Unix terminal, with vim and nano, git, a C compiler and debugger, and step-through visualisers, all saved in your browser.",
     "blocks": [
       {
         "type": "text",
@@ -303,7 +303,7 @@
       {
         "type": "fullscreen",
         "title": "COMP2017, full screen",
-        "caption": "The course opens as its own full-screen workspace: tree on the left, lesson in the middle, a simulated terminal along the bottom. Press Esc or Exit to come back.",
+        "caption": "The course opens as its own full-screen workspace: the course list on the left, the lesson and its missions in the middle, a simulated terminal on the right. Press Esc or Exit to come back.",
         "button": "Launch full screen",
         "src": "projects/comp2017/index.html",
         "exit": "notes"
@@ -315,7 +315,7 @@
       },
       {
         "type": "text",
-        "html": "<h1>COMP2017: Interactive Notes on Unix, Memory and Processes</h1><p class=\"project-meta\">COMP2017 Systems Programming, University of Sydney. Built from my own lecture and tutorial notes.</p><p>Notes are easier to remember when you can poke at them. This is my COMP2017 course in one page: the tree on the left is the course, each lesson sits in the middle, and the terminal along the bottom is a small simulated Unix where you can try the commands as you read. Lessons tick themselves off as you run the commands, answer the checks and step through the visualisers, and your progress is saved in your browser.</p><p>The first version covers three chunks: <strong>Unix and the shell</strong>, <strong>Pointers and memory</strong> and <strong>Processes</strong> (fork, exec, wait, signals and pipes). Function pointers, linking, threads and the rest are listed in the tree as coming soon.</p><p><a href=\"#projects/comp2017/course\"><strong>Launch the course full screen</strong></a></p>"
+        "html": "<h1>COMP2017: A Hands-on Course in Unix, C and Systems Programming</h1><p class=\"project-meta\">COMP2017 Systems Programming, University of Sydney. Built from my own lecture and tutorial notes.</p><p>Notes are easier to remember when you can poke at them. This is my COMP2017 course as a workspace rather than a set of pages: each lesson is a short brief and a list of missions, and you do the missions in a simulated Unix terminal. Create directories, edit files in a vim or nano emulator, run git, compile and run real C, debug it with gdb, fork processes and run threads. A mission ticks off only when the work you did actually passes its check, and your files, history and progress are saved in your browser.</p><p>It covers the whole of the notes: the shell, vim, nano and git; C basics, pointers, memory and the heap; linked lists and files; headers, linking and Makefiles; signals and low-level I/O; processes, pipes and shared memory; threads, synchronisation and performance. The diagrams are redrawn from scratch rather than copied from the notes.</p><p>The terminal, compiler and debugger are simulations written for this page, so output can differ from a real machine in small ways (for example, process scheduling is deterministic here and not in real life). Treat it as a practice ground and check anything important against the lecture slides and a real Linux box. Dark and light themes are both available.</p><p><a href=\"#projects/comp2017/course\"><strong>Launch the course full screen</strong></a></p>"
       }
     ]
   }

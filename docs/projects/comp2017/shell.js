@@ -88,7 +88,7 @@
 
   function permString(node) {
     const m = node.mode;
-    let s = node.t === "d" ? "d" : "-";
+    let s = node.t === "d" ? "d" : node.t === "p" ? "p" : "-";
     for (let i = 8; i >= 0; i--) s += (m >> i) & 1 ? "rwx"[(8 - i) % 3] : "-";
     return s;
   }
@@ -108,6 +108,13 @@
       if (c === ";") { toks.push({ op: ";" }); i++; continue; }
       if (c === "<") { toks.push({ op: "<" }); i++; continue; }
       if (c === ">") { if (src[i + 1] === ">") { toks.push({ op: ">>" }); i += 2; } else { toks.push({ op: ">" }); i++; } continue; }
+      const fdm = /^([12])>(>|&1|&2)?/.exec(src.slice(i, i + 4));
+      if (fdm && (i === 0 || " \t\n;|&".includes(src[i - 1]))) {
+        i += fdm[0].length;
+        const kind = fdm[2];
+        toks.push({ op: kind === "&1" ? "2>&1" : kind === "&2" ? "1>&2" : fdm[1] === "2" ? (kind === ">" ? "2>>" : "2>") : (kind === ">" ? ">>" : ">") });
+        continue;
+      }
       let w = "";
       while (i < n && !isStop(src[i])) {
         const d = src[i];
@@ -171,10 +178,18 @@
         p++;
         const cond = parseList(["then"]);
         expectKw("then");
-        const then = parseList(["else", "fi"]);
+        const then = parseList(["elif", "else", "fi"]);
         let els = null;
+        const chain = [];
+        while (isW(peek(), "elif")) {
+          p++;
+          const c2 = parseList(["then"]);
+          expectKw("then");
+          chain.push({ cond: c2, then: parseList(["elif", "else", "fi"]) });
+        }
         if (isW(peek(), "else")) { p++; els = parseList(["fi"]); }
         expectKw("fi");
+        for (let q = chain.length - 1; q >= 0; q--) els = [{ first: [{ k: "if", cond: chain[q].cond, then: chain[q].then, els }], rest: [] }];
         return { k: "if", cond, then, els };
       }
       if (t.w === "for") {
@@ -199,10 +214,11 @@
         return { k: "while", cond, body };
       }
       const words = [], redirs = [];
-      while (peek() && (peek().w !== undefined || ["<", ">", ">>"].includes(peek().op))) {
+      while (peek() && (peek().w !== undefined || ["<", ">", ">>", "2>", "2>>", "2>&1", "1>&2"].includes(peek().op))) {
         const tk = toks[p];
         if (tk.op) {
           p++;
+          if (tk.op === "2>&1" || tk.op === "1>&2") { redirs.push({ op: tk.op, target: "" }); continue; }
           const target = toks[p++];
           if (!target || target.w === undefined) throw bad(target);
           redirs.push({ op: tk.op, target: target.w });
@@ -275,18 +291,102 @@
     d.c[name] = node;
     return true;
   };
+  P.mkdirp = function (path) {
+    const parts = this.norm(path).split("/").filter(Boolean);
+    let cur = this.root;
+    parts.forEach(s => {
+      if (!cur.c[s]) cur.c[s] = dir();
+      cur = cur.c[s];
+    });
+    return cur;
+  };
+  P.putFile = function (path, content, mode, overwrite) {
+    const abs = this.norm(path);
+    const ex = this.get(abs);
+    if (ex && ex.t === "f") {
+      if (!overwrite) return false;
+      ex.content = content;
+      ex.m = stamp();
+      if (mode !== undefined) ex.mode = mode;
+      return true;
+    }
+    this.mkdirp(abs.slice(0, abs.lastIndexOf("/")) || "/");
+    return this.write(abs, file(content, mode === undefined ? {} : { mode }));
+  };
+  P.snapshot = function () {
+    return JSON.stringify({
+      v: 1,
+      root: this.root,
+      cwd: this.cwd,
+      vars: this.vars,
+      exported: [...this.exported],
+      history: this.history.slice(-400),
+      clock,
+    });
+  };
+  P.restore = function (text) {
+    try {
+      const o = typeof text === "string" ? JSON.parse(text) : text;
+      if (!o || o.v !== 1 || !o.root || o.root.t !== "d") return false;
+      this.root = o.root;
+      this.cwd = this.get(o.cwd) ? o.cwd : HOME;
+      this.vars = Object.assign({ HOME, USER: "user", PATH: "/usr/local/bin:/usr/bin:/bin", SHELL: "/bin/bash" }, o.vars || {});
+      this.exported = new Set(o.exported || ["HOME", "USER", "PATH", "SHELL"]);
+      this.history = Array.isArray(o.history) ? o.history : [];
+      if (o.clock > clock) clock = o.clock;
+      this.migrate();
+      return true;
+    } catch { return false; }
+  };
+  P.migrate = function () {
+    const seed = buildFs();
+    const fill = (have, want) => {
+      Object.keys(want.c).forEach(k => {
+        if (!have.c[k]) have.c[k] = want.c[k];
+        else if (have.c[k].t === "d" && want.c[k].t === "d") fill(have.c[k], want.c[k]);
+      });
+    };
+    ["bin", "boot", "dev", "etc", "lib", "proc", "tmp", "usr"].forEach(top => {
+      if (!this.root.c[top]) this.root.c[top] = seed.c[top];
+      else fill(this.root.c[top], seed.c[top]);
+    });
+    if (!this.root.c.home) this.root.c.home = seed.c.home;
+  };
+  P.clone = function () {
+    const c = new Shell(() => {});
+    c.restore(this.snapshot());
+    c.history = [];
+    return c;
+  };
+  P.sandbox = function (line, opts) {
+    const c = this.clone();
+    const o = opts || {};
+    if (o.cwd && c.get(o.cwd)) c.cwd = c.norm(o.cwd);
+    let out = "", err = "";
+    c.sink = (t, isErr) => { if (isErr) err += t; else out += t; };
+    c.editorOff = true;
+    const status = c.exec(line);
+    return { out, err, status, sh: c };
+  };
   P.display = function () {
     if (this.cwd === this.vars.HOME) return "~";
     if (this.cwd.startsWith(this.vars.HOME + "/")) return "~" + this.cwd.slice(this.vars.HOME.length);
     return this.cwd;
   };
-  P.prompt = function () { return `user:${this.display()}$ `; };
+  P.prompt = function () { return this.sub ? this.sub.prompt : `user:${this.display()}$ `; };
+  P.snapshotRev = function () { return clock + ":" + this.history.length; };
 
   P.emit = function (text) {
     if (this.bufs.length) this.bufs[this.bufs.length - 1].push(text);
     else { this.sink(text, false); if (this.curLog) this.curLog.out += text; }
   };
-  P.err = function (text) { this.sink(text, true); if (this.curLog) this.curLog.out += text; };
+  P.err = function (text) {
+    const e = this.errTo;
+    if (e && e.merge) { this.emit(text); return; }
+    if (e && e.file) { e.text += text; return; }
+    this.sink(text, true);
+    if (this.curLog) this.curLog.out += text;
+  };
 
   P.exec = function (line) {
     const log = { cmd: line, out: "", status: 0, cwd: this.cwd };
@@ -370,8 +470,13 @@
 
     let input = stdin;
     let outFile = null;
+    let errFile = null;
+    let errToOut = false;
     for (const r of c.redirs) {
       const target = this.expandStr(r.target);
+      if (r.op === "2>&1") { errToOut = true; continue; }
+      if (r.op === "1>&2") continue;
+      if (r.op === "2>" || r.op === "2>>") { errFile = { path: target, append: r.op === "2>>" }; continue; }
       if (r.op === "<") {
         const n = this.get(target);
         if (!n || n.t !== "f") { this.err(`bash: ${target}: No such file or directory\n`); return 1; }
@@ -379,8 +484,20 @@
       } else outFile = { path: target, append: r.op === ">>" };
     }
     if (outFile) this.bufs.push([]);
+    const errStack = this.errTo;
+    if (errFile) this.errTo = { file: errFile, text: "" };
+    else if (errToOut) this.errTo = { merge: true };
     let st;
     try { st = this.dispatch(args, input); } finally {
+      if (errFile) {
+        const text = this.errTo.text;
+        this.errTo = errStack;
+        if (errFile.path !== "/dev/null") {
+          const ex = this.get(errFile.path);
+          if (ex && ex.t === "f") { ex.content = errFile.append ? ex.content + text : text; ex.m = stamp(); }
+          else if (!ex) this.write(errFile.path, file(text));
+        }
+      } else if (errToOut) this.errTo = errStack;
       if (outFile) {
         const text = this.bufs.pop().join("");
         if (outFile.path !== "/dev/null") {
@@ -400,9 +517,109 @@
     const rest = args.slice(1);
     if (name.includes("/")) return this.runFile(name, rest, input);
     const fn = CMDS[name];
+    this._cmdName = name;
     if (fn) return fn(this, rest, input || this.inh[this.inh.length - 1] || null) || 0;
     this.err(`${name}: command not found\n`);
     return 127;
+  };
+
+  P.readSources = function (paths) {
+    const out = [];
+    for (const p of paths) {
+      const n = this.get(p);
+      if (!n || n.t !== "f") return { error: `${p}: No such file or directory` };
+      if (n.obj) out.push(...n.obj);
+      else out.push({ name: this.norm(p).split("/").pop(), src: n.content });
+    }
+    return { sources: out };
+  };
+  P.compileFiles = function (paths, opts) {
+    const o = opts || {};
+    if (typeof CC === "undefined") return { ok: false, errors: ["gcc: the C compiler is not loaded"], warnings: [] };
+    const r = this.readSources(paths);
+    if (r.error) return { ok: false, errors: [`gcc: error: ${r.error}`], warnings: [] };
+    const res = CC.compile(r.sources.length === 1 ? r.sources[0].src : r.sources, {
+      filename: r.sources[0] ? r.sources[0].name : "a.c",
+      flags: o.flags || [],
+      readFile: p => {
+        const base = this.norm(p);
+        const n = this.get(base) || this.get(this.cwd + "/" + p) || (paths[0] && this.get(this.norm(paths[0]).replace(/[^/]*$/, "") + p));
+        return n && n.t === "f" ? n.content : null;
+      },
+    });
+    res.sources = r.sources;
+    return res;
+  };
+  P.ccEnv = function (o) {
+    const sh = this;
+    return {
+      argv: o.argv || ["./a.out"],
+      stdin: o.stdin === undefined ? null : o.stdin,
+      stdoutIsTty: o.tty === undefined ? true : o.tty,
+      schedule: o.schedule || "parent-first",
+      threadSchedule: o.threadSchedule || "cooperative",
+      seed: o.seed || 1,
+      maxSteps: o.maxSteps || 3000000,
+      cwd: sh.cwd,
+      vars: Object.assign({}, sh.vars),
+      write: (fd, t) => { if (fd === 2) o.onErr(t); else o.onOut(t); },
+      readFile: p => { const n = sh.get(p); return n && n.t === "f" ? n.content : null; },
+      writeFile: (p, t, append) => {
+        const n = sh.get(p);
+        if (n && n.t === "d") return false;
+        if (n) { n.content = append ? n.content + t : t; n.m = stamp(); return true; }
+        return sh.write(p, file(t));
+      },
+      exists: p => !!sh.get(p),
+      exec: (argv, io) => sh.execForCC(argv, io),
+      fifos: sh.fifos || (sh.fifos = {}),
+    };
+  };
+  P.execForCC = function (argv, io) {
+    const name = argv[0];
+    if (!CMDS[name] && !(name.includes("/") && this.get(name))) return null;
+    this.bufs.push([]);
+    const saveErr = this.err;
+    let errText = "";
+    this.err = t => { errText += t; };
+    let st;
+    try { st = this.dispatch(argv, io && io.stdin != null ? { text: io.stdin, pos: 0 } : null); } finally {
+      this.err = saveErr;
+    }
+    const text = this.bufs.pop().join("");
+    if (io && io.write) { if (text) io.write(1, text); if (errText) io.write(2, errText); }
+    return st;
+  };
+  P.runProgram = function (prog, args, input, o) {
+    const out = [], err = [];
+    const emitOut = t => { out.push(t); if (o.live) this.emit(t); };
+    const emitErr = t => { err.push(t); if (o.live) this.err(t); };
+    const key = JSON.stringify(prog.sources) + JSON.stringify(prog.flags || []);
+    let program = this.progCache && this.progCache.key === key ? this.progCache.program : null;
+    if (!program) {
+      const c = CC.compile(prog.sources.length === 1 ? prog.sources[0].src : prog.sources, {
+        filename: prog.sources[0].name,
+        flags: prog.flags || [],
+        readFile: p => { const n = this.get(p) || this.get(this.cwd + "/" + p); return n && n.t === "f" ? n.content : null; },
+      });
+      if (!c.ok) return { out: "", err: c.errors.join("\n") + "\n", status: 1, signal: null, compile: c };
+      program = c.program;
+      this.progCache = { key, program };
+    }
+    const env = this.ccEnv(Object.assign({}, o, { argv: args, stdin: input ? input.text.slice(input.pos) : o.stdin, onOut: emitOut, onErr: emitErr, tty: o.tty === undefined ? this.bufs.length === 0 : o.tty }));
+    const r = CC.run(program, env);
+    if (input) input.pos = input.text.length;
+    return { out: out.join(""), err: err.join(""), status: r.status, signal: r.signal || null, steps: r.steps, compile: { ok: true }, stats: CC.lastRunStats };
+  };
+  P.runSource = function (paths, opts) {
+    const o = opts || {};
+    if (typeof CC === "undefined") return { out: "", err: "no compiler", status: 1, signal: null, compile: { ok: false, errors: ["no compiler"] } };
+    const r = this.readSources(paths);
+    if (r.error) return { out: "", err: r.error, status: 1, signal: null, compile: { ok: false, errors: [r.error] } };
+    const flags = (o.flags || []).concat(["-lm", "-lpthread"]);
+    const c = this.clone();
+    const res = c.runProgram({ sources: r.sources, flags }, (o.args && o.args.length && /^\.?\.?\//.test(o.args[0]) ? o.args : ["./a.out"].concat(o.args || [])), o.stdin === undefined ? null : { text: o.stdin, pos: 0 }, Object.assign({}, o, { live: false }));
+    return res;
   };
 
   P.runFile = function (path, args, input) {
@@ -411,9 +628,14 @@
     if (n.t === "d") { this.err(`bash: ${path}: Is a directory\n`); return 126; }
     if (!(n.mode & 0o111)) { this.err(`bash: ${path}: Permission denied\n`); return 126; }
     if (n.binary) {
+      if (n.prog && typeof CC !== "undefined") {
+        const r = this.runProgram(n.prog, [path].concat(args), input, { live: true });
+        return r.status;
+      }
       this.emit(n.out != null ? n.out : "(the simulator can only run the example programs in ~/c)\n");
       return 0;
     }
+    if (/^#!\s*\/\S*python/.test(n.content) && this.runPython) return this.runPython(n.content, args, input || { text: "", pos: 0 });
     const saved = { args: this.args, script: this.script };
     this.args = args;
     this.script = path;
@@ -727,7 +949,7 @@
           const size = e.n.t === "d" ? 4096 : e.n.content.length;
           sh.emit(`${permString(e.n)} 1 user user ${String(size).padStart(5)} ${e.n.d || SEED_DATE} ${e.name}\n`);
         });
-      } else if (entries.length) sh.emit(entries.map(e => e.name).join("  ") + "\n");
+      } else if (entries.length) sh.emit(entries.map(e => e.name).join(sh.bufs.length || sh.inh.length ? "\n" : "  ") + "\n");
     };
     if (fileArgs.length) show(fileArgs.map(x => ({ name: x.p, n: x.n })));
     dirArgs.forEach((x, idx) => {
@@ -910,8 +1132,14 @@
     lines.forEach(l => sh.emit(l + "\n"));
   };
   CMDS.uniq = (sh, a, input) => {
-    let prev = null;
-    readAll(sh, a, input, "uniq").forEach(s => { if (!s.missing) lineList(s.text).forEach(l => { if (l !== prev) sh.emit(l + "\n"); prev = l; }); });
+    const { flags, rest } = flagsOf(a);
+    const groups = [];
+    readAll(sh, rest, input, "uniq").forEach(s => { if (!s.missing) lineList(s.text).forEach(l => { const g = groups[groups.length - 1]; if (g && g.l === l) g.n++; else groups.push({ l, n: 1 }); }); });
+    groups.forEach(g => {
+      if (flags.d && g.n < 2) return;
+      if (flags.u && g.n > 1) return;
+      sh.emit((flags.c ? String(g.n).padStart(7) + " " : "") + g.l + "\n");
+    });
   };
   CMDS.seq = (sh, a) => {
     const nums = a.map(Number);
@@ -960,90 +1188,275 @@
   };
 
   CMDS.gcc = CMDS.clang = CMDS.cc = (sh, a) => {
-    let out = null, compileOnly = false;
-    const srcs = [];
+    let out = null, compileOnly = false, pre = false, asm = false;
+    const srcs = [], flags = [];
     for (let i = 0; i < a.length; i++) {
       if (a[i] === "-o") out = a[++i];
       else if (a[i] === "-c") compileOnly = true;
-      else if (a[i].startsWith("-")) continue;
+      else if (a[i] === "-E") pre = true;
+      else if (a[i] === "-S") asm = true;
+      else if (a[i] === "-I" || a[i] === "-L") i++;
+      else if (a[i].startsWith("-")) flags.push(a[i]);
       else srcs.push(a[i]);
     }
     if (!srcs.length) { sh.err("gcc: fatal error: no input files\ncompilation terminated.\n"); return 1; }
-    let run;
-    for (const s of srcs) {
-      const n = sh.get(s);
-      if (!n) { sh.err(`gcc: error: ${s}: No such file or directory\n`); return 1; }
-      if (n.run !== undefined && run === undefined) run = n.run;
+    for (const s0 of srcs) {
+      const n = sh.get(s0);
+      if (!n) { sh.err(`gcc: error: ${s0}: No such file or directory\n`); return 1; }
+      if (n.t === "d") { sh.err(`gcc: error: ${s0}: Is a directory\n`); return 1; }
     }
-    if (compileOnly) {
-      srcs.forEach(s => {
-        const o = out && srcs.length === 1 ? out : s.replace(/\.c$/, ".o");
-        sh.write(o, file("(object code)", { run }));
-      });
+    if (typeof CC === "undefined") {
+      let run;
+      srcs.forEach(s0 => { const n = sh.get(s0); if (n.run !== undefined && run === undefined) run = n.run; });
+      sh.write(out || "a.out", file("", { binary: true, mode: 0o755, out: run !== undefined ? run : null }));
       return 0;
     }
-    sh.write(out || "a.out", file("", { binary: true, mode: 0o755, out: run !== undefined ? run : null }));
+    const report = r => {
+      (r.warnings || []).forEach(w => sh.err(w + "\n"));
+      if (!r.ok) { r.errors.forEach(e => sh.err(e + "\n")); }
+    };
+    if (pre) {
+      const rs = sh.readSources(srcs);
+      if (rs.error) { sh.err(`gcc: error: ${rs.error}\n`); return 1; }
+      const r = CC.preprocess(rs.sources.length === 1 ? rs.sources[0].src : rs.sources, { filename: rs.sources[0].name, flags, readFile: p => { const n = sh.get(p) || sh.get(sh.cwd + "/" + p); return n && n.t === "f" ? n.content : null; } });
+      if (!r.ok) { r.errors.forEach(e => sh.err(e + "\n")); return 1; }
+      if (out) sh.putFile(out, r.text, undefined, true); else sh.emit(r.text.replace(/\n*$/, "\n"));
+      return 0;
+    }
+    if (asm) {
+      for (const s0 of srcs) {
+        const r = sh.compileFiles([s0], { flags: flags.concat(["-c"]) });
+        report(r);
+        if (!r.ok) return 1;
+        const text = CC.assemble ? CC.assemble(r.program) : "\t.text\n";
+        sh.putFile(out && srcs.length === 1 ? out : s0.replace(/\.c$/, ".s"), text, undefined, true);
+      }
+      return 0;
+    }
+    if (compileOnly) {
+      for (const s0 of srcs) {
+        const r = sh.compileFiles([s0], { flags: flags.concat(["-c"]) });
+        report(r);
+        if (!r.ok) return 1;
+        const o = out && srcs.length === 1 ? out : s0.replace(/\.c$/, ".o");
+        sh.putFile(o, "\u007fELF relocatable object", 0o644, true);
+        sh.get(o).obj = r.sources;
+      }
+      return 0;
+    }
+    const r = sh.compileFiles(srcs, { flags });
+    report(r);
+    if (!r.ok) return 1;
+    const exe = out || "a.out";
+    sh.putFile(exe, "\u007fELF executable", 0o755, true);
+    const node = sh.get(exe);
+    node.binary = true;
+    node.prog = { sources: r.sources, flags };
+    return 0;
   };
 
   CMDS.make = (sh, a) => {
-    const mf = sh.get("Makefile") || sh.get("makefile");
-    if (!mf) { sh.err("make: *** No targets specified and no makefile found.  Stop.\n"); return 2; }
-    const vars = {};
+    let mfName = null, dry = false;
+    const goals = [], cmdVars = {};
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] === "-f") mfName = a[++i];
+      else if (a[i] === "-n") dry = true;
+      else if (a[i] === "-s" || a[i] === "-B" || a[i] === "-k") continue;
+      else if (/^\w+=/.test(a[i])) { const j = a[i].indexOf("="); cmdVars[a[i].slice(0, j)] = a[i].slice(j + 1); }
+      else if (!a[i].startsWith("-")) goals.push(a[i]);
+    }
+    const mf = mfName ? sh.get(mfName) : (sh.get("Makefile") || sh.get("makefile") || sh.get("GNUmakefile"));
+    if (!mf || mf.t !== "f") {
+      sh.err(mfName ? `make: ${mfName}: No such file or directory\nmake: *** No rule to make target '${mfName}'.  Stop.\n` : "make: *** No targets specified and no makefile found.  Stop.\n");
+      return 2;
+    }
+    const mfLabel = mfName || "Makefile";
+    const vars = Object.assign({}, cmdVars);
+    const flavour = {};
     const rules = {};
+    const patterns = [];
+    const phony = new Set();
     const order = [];
+    const fn = {
+      wildcard: args => {
+        const out = [];
+        args.split(/\s+/).filter(Boolean).forEach(pat => {
+          const slash = pat.lastIndexOf("/");
+          const d = slash < 0 ? "." : pat.slice(0, slash) || "/";
+          const dn = sh.get(d);
+          if (!dn || dn.t !== "d") return;
+          const re = new RegExp("^" + pat.slice(slash + 1).replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+          Object.keys(dn.c).sort().forEach(nm => { if (re.test(nm)) out.push(slash < 0 ? nm : pat.slice(0, slash + 1) + nm); });
+        });
+        return out.join(" ");
+      },
+      patsubst: args => {
+        const [pat, rep, text] = args.split(/\s*,\s*/);
+        const re = new RegExp("^" + (pat || "").replace(/[.+^${}()|[\]\\]/g, "\\$&").replace("%", "(.*)") + "$");
+        return (text || "").split(/\s+/).filter(Boolean).map(w => { const m = re.exec(w); return m ? (rep || "").replace("%", m[1]) : w; }).join(" ");
+      },
+      subst: args => { const [f, t, text] = args.split(/\s*,\s*/); return (text || "").split(f).join(t || ""); },
+      addprefix: args => { const [p, text] = args.split(/\s*,\s*/); return (text || "").split(/\s+/).filter(Boolean).map(w => p + w).join(" "); },
+      addsuffix: args => { const [p, text] = args.split(/\s*,\s*/); return (text || "").split(/\s+/).filter(Boolean).map(w => w + p).join(" "); },
+      notdir: args => args.split(/\s+/).filter(Boolean).map(w => w.split("/").pop()).join(" "),
+      basename: args => args.split(/\s+/).filter(Boolean).map(w => w.replace(/\.[^./]*$/, "")).join(" "),
+      shell: args => { const r = sh.sandbox(args, { cwd: sh.cwd }); return r.out.replace(/\n+$/, "").replace(/\n/g, " "); },
+    };
+    const expand = (s, auto, depth) => {
+      if (depth > 12) return s;
+      let out = "", i = 0;
+      while (i < s.length) {
+        if (s[i] !== "$") { out += s[i++]; continue; }
+        const c = s[i + 1];
+        if (c === "$") { out += "$"; i += 2; continue; }
+        if (c === "(" || c === "{") {
+          const close = c === "(" ? ")" : "}";
+          let d = 1, j = i + 2;
+          while (j < s.length && d) { if (s[j] === c) d++; else if (s[j] === close) d--; j++; }
+          const inner = s.slice(i + 2, j - 1);
+          const fm = /^(\w+)\s+(.*)$/.exec(inner);
+          const sr = /^(\w+):(.*)=(.*)$/.exec(inner);
+          if (fm && fn[fm[1]]) out += fn[fm[1]](expand(fm[2], auto, depth + 1));
+          else if (sr) {
+            const base = expand("$(" + sr[1] + ")", auto, depth + 1).split(/\s+/).filter(Boolean);
+            out += base.map(w => w.endsWith(sr[2]) ? w.slice(0, w.length - sr[2].length) + sr[3] : w).join(" ");
+          } else if (auto && /^[@<^?*]F?$/.test(inner)) out += lookupAuto(inner, auto);
+          else out += lookup(inner, auto, depth + 1);
+          i = j;
+          continue;
+        }
+        if (auto && c && /[@<^?*]/.test(c)) { out += lookupAuto(c, auto); i += 2; continue; }
+        out += s[i++];
+      }
+      return out;
+    };
+    const lookupAuto = (k, auto) => {
+      const base = k.replace(/F$/, "");
+      let v = base === "@" ? auto.target : base === "<" ? auto.deps[0] || "" : base === "^" ? [...new Set(auto.deps)].join(" ") : base === "?" ? auto.newer.join(" ") : base === "*" ? auto.stem || "" : "";
+      if (k.endsWith("F")) v = v.split("/").pop();
+      return v;
+    };
+    const lookup = (k, auto, depth) => {
+      if (k in cmdVars) return cmdVars[k];
+      if (k in vars) {
+        if (flavour[k] === ":=") return vars[k];
+        return expand(vars[k], auto, depth);
+      }
+      if (k in sh.vars) return sh.vars[k];
+      if (k === "CC") return "cc";
+      if (k === "RM") return "rm -f";
+      return "";
+    };
+    const lines = mf.content.replace(/\\\n\s*/g, " ").split("\n");
     let cur = null;
-    const lines = mf.content.split("\n");
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (!line.trim() || line.trim().startsWith("#")) continue;
       if (line[0] === "\t") {
-        if (!cur) { sh.err(`Makefile:${i + 1}: *** recipe commences before first target.  Stop.\n`); return 2; }
-        cur.cmds.push(line.slice(1));
+        if (!cur) { sh.err(`${mfLabel}:${i + 1}: *** recipe commences before first target.  Stop.\n`); return 2; }
+        cur.targets.forEach(t => t.cmds.push(line.slice(1)));
         continue;
       }
-      if (/^ +\S/.test(line)) { sh.err(`Makefile:${i + 1}: *** missing separator (did you mean TAB instead of 8 spaces?).  Stop.\n`); return 2; }
-      let m = line.match(/^([A-Za-z_]\w*)\s*=\s*(.*)$/);
-      if (m) { vars[m[1]] = m[2].trim(); continue; }
-      m = line.match(/^([^:\s]+)\s*:\s*(.*)$/);
-      if (m) { cur = { name: m[1], deps: m[2].split(/\s+/).filter(Boolean), cmds: [], line: i + 1 }; rules[cur.name] = cur; order.push(cur.name); continue; }
-      sh.err(`Makefile:${i + 1}: *** missing separator.  Stop.\n`);
+      if (/^ +\S/.test(line) && !/^\s*(ifeq|ifneq|endif|else)/.test(line)) { sh.err(`${mfLabel}:${i + 1}: *** missing separator (did you mean TAB instead of 8 spaces?).  Stop.\n`); return 2; }
+      let m = line.match(/^([A-Za-z_]\w*)\s*(:=|\+=|\?=|=)\s*(.*)$/);
+      if (m) {
+        const [, k, op, v] = m;
+        if (k in cmdVars) continue;
+        if (op === "+=") vars[k] = (vars[k] ? vars[k] + " " : "") + (flavour[k] === ":=" ? expand(v.trim(), null, 0) : v.trim());
+        else if (op === "?=") { if (!(k in vars) && !(k in sh.vars)) vars[k] = v.trim(); }
+        else { vars[k] = op === ":=" ? expand(v.trim(), null, 0) : v.trim(); flavour[k] = op; }
+        cur = null;
+        continue;
+      }
+      m = line.match(/^([^:=\s][^:=]*?)\s*:(?!=)\s*([^;]*?)(?:\s*;\s*(.*))?$/);
+      if (m) {
+        const names = expand(m[1], null, 0).split(/\s+/).filter(Boolean);
+        const deps = expand(m[2], null, 0).split(/\s+/).filter(Boolean);
+        if (names[0] === ".PHONY") { deps.forEach(d => phony.add(d)); cur = null; continue; }
+        if (names[0].startsWith(".")) { cur = null; continue; }
+        const ts = names.map(nm => {
+          const r = { name: nm, deps, cmds: m[3] ? [m[3]] : [], line: i + 1 };
+          if (nm.includes("%")) patterns.push(r);
+          else { if (rules[nm] && rules[nm].cmds.length === 0 && r.cmds.length) { rules[nm].deps = rules[nm].deps.concat(deps); rules[nm].cmds = r.cmds; return rules[nm]; } rules[nm] = r; if (!order.length || !names[0].includes("%")) order.push(nm); }
+          return r;
+        });
+        cur = { targets: ts };
+        continue;
+      }
+      sh.err(`${mfLabel}:${i + 1}: *** missing separator.  Stop.\n`);
       return 2;
     }
-    const subst = s => s.replace(/\$[({](\w+)[)}]/g, (_, k) => vars[k] !== undefined ? vars[k] : "");
+    const firstDefault = order.find(n => !n.startsWith("."));
+    const findRule = t => {
+      if (rules[t]) return { r: rules[t], stem: null };
+      for (const p of patterns) {
+        const re = new RegExp("^" + p.name.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace("%", "(.+)") + "$");
+        const mm = re.exec(t);
+        if (!mm) continue;
+        const deps = p.deps.map(d => d.replace(/%/g, mm[1]));
+        if (deps.every(d => sh.get(d) || rules[d] || patterns.some(q => new RegExp("^" + q.name.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace("%", "(.+)") + "$").test(d)))) return { r: { name: t, deps, cmds: p.cmds, line: p.line }, stem: mm[1] };
+      }
+      return null;
+    };
     let ran = 0;
-    const build = t => {
-      const r = rules[t];
+    const done = new Set();
+    const build = (t, stack) => {
+      if (stack.includes(t)) { sh.err(`make: Circular ${stack[stack.length - 1]} <- ${t} dependency dropped.\n`); return 0; }
+      const found = findRule(t);
       const node = sh.get(t);
-      if (!r) {
+      if (!found) {
         if (node) return 0;
-        sh.err(`make: *** No rule to make target '${t}'.  Stop.\n`);
+        sh.err(stack.length ? `make: *** No rule to make target '${t}', needed by '${stack[stack.length - 1]}'.  Stop.\n` : `make: *** No rule to make target '${t}'.  Stop.\n`);
         return 2;
       }
+      if (done.has(t)) return 0;
+      const { r, stem } = found;
       let newest = 0;
-      for (const d0 of r.deps) {
-        const d = subst(d0);
-        const st = build(d);
+      const newer = [];
+      const deps = r.deps.map(d => expand(d, null, 0)).join(" ").split(/\s+/).filter(Boolean);
+      for (const d of deps) {
+        const before = ran;
+        const st = build(d, stack.concat(t));
         if (st) return st;
         const dn = sh.get(d);
         if (dn && dn.m > newest) newest = dn.m;
+        if (dn && node && dn.m > node.m) newer.push(d);
+        if (ran > before && node) newer.push(d);
       }
-      if (node && (r.deps.length ? node.m >= newest : true)) return 0;
-      for (const c of r.cmds) {
-        const cmdStr = subst(c);
-        sh.emit(cmdStr + "\n");
+      const isPhony = phony.has(t);
+      const fresh = node && !isPhony && (deps.length ? node.m >= newest : true);
+      if (fresh && !(ran > 0 && newer.length)) { done.add(t); return 0; }
+      const auto = { target: t, deps, newer, stem };
+      for (const c0 of r.cmds) {
+        let c = c0;
+        let silent = false, ignore = false;
+        while (/^[@-]/.test(c)) { if (c[0] === "@") silent = true; else ignore = true; c = c.slice(1); }
+        const cmdStr = expand(c, auto, 0).trim();
+        if (!silent || dry) sh.emit(cmdStr + "\n");
+        if (dry) { ran++; continue; }
         const st = sh.runString(cmdStr);
-        if (st) { sh.err(`make: *** [Makefile:${r.line}: ${t}] Error ${st}\n`); return 2; }
+        if (st && !ignore) { sh.err(`make: *** [${mfLabel}:${r.line}: ${t}] Error ${st}\n`); return 2; }
         ran++;
       }
+      done.add(t);
       return 0;
     };
-    const target = a[0] || order[0];
-    if (!target) { sh.err("make: *** No targets.  Stop.\n"); return 2; }
-    const st = build(target);
-    if (st) return st;
-    if (!ran) sh.emit(rules[target] && !rules[target].cmds.length ? `make: Nothing to be done for '${target}'.\n` : `make: '${target}' is up to date.\n`);
+    const targets = goals.length ? goals : (firstDefault ? [firstDefault] : []);
+    if (!targets.length) { sh.err("make: *** No targets.  Stop.\n"); return 2; }
+    for (const target of targets) {
+      const before = ran;
+      const st = build(target, []);
+      if (st) return st;
+      if (ran === before) {
+        const f = findRule(target);
+        sh.emit(f && !f.r.cmds.length ? `make: Nothing to be done for '${target}'.\n` : `make: '${target}' is up to date.\n`);
+      }
+    }
     return 0;
   };
 
+  Shell.CMDS = CMDS;
+  Shell.internals = { dir, file, stamp, buildFs, permString, flagsOf: typeof flagsOf === "function" ? flagsOf : null, readAll: typeof readAll === "function" ? readAll : null, nowShort, HOME, MAN, EXTERNALS };
   g.Shell = Shell;
+  if (typeof module !== "undefined") module.exports = Shell;
 })(typeof window !== "undefined" ? window : globalThis);
