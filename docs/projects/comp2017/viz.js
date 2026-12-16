@@ -245,7 +245,8 @@
         memBox.appendChild(sh);
       }
       memBox.classList.toggle("multi", s.snap.panels.filter(p => !p.hidden).length > 1);
-      say.innerHTML = s.say ? esc(s.say) : "&nbsp;";
+      say.classList.toggle("is-quiet", !s.say);
+      say.innerHTML = s.say ? esc(s.say) : (s.line ? `Line ${s.line} runs.` : "&nbsp;");
       const lines = s.snap.out;
       out.innerHTML = `<span class="out-label">Output</span>` + (lines.length
         ? lines.map(o => `<div class="out-line">${o.w ? `<span class="out-tag out-${esc(o.w)}">${esc(o.w)}</span>` : ""}${esc(o.t)}</div>`).join("")

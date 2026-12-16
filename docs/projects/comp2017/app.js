@@ -51,17 +51,11 @@
 
   function hostButtons() {
     const box = el("div", "host-btns");
-    const theme = el("button", "host-btn", "");
-    theme.type = "button";
-    const dark = () => host.siteTheme && host.siteTheme.current() === "dark";
-    const sync = () => { theme.textContent = dark() ? "Light" : "Dark"; };
-    sync();
-    theme.onclick = () => { host.siteTheme.set(dark() ? "light" : "dark"); sync(); };
-    const exit = el("button", "host-btn host-exit", "Exit");
+    const exit = el("button", "host-btn host-exit", "exit");
     exit.type = "button";
     exit.title = "Back to the project page (Esc)";
     exit.onclick = () => host.exitImmersive();
-    box.append(theme, exit);
+    box.append(exit);
     return box;
   }
 
@@ -120,6 +114,13 @@
     });
     treeBox.appendChild(rootUl);
     treeBox.appendChild(el("div", "tree-foot", "Progress is saved in this browser. Terminal files reset when you reload."));
+    setStatus(done, total);
+  }
+
+  function setStatus(done, total) {
+    const file = current ? LESSONS[current].title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".c" : "comp2017";
+    document.getElementById("st-file").textContent = `comp2017/${file}`;
+    document.getElementById("st-prog").textContent = `${done}/${total} done`;
   }
 
   function renderCode(b) {
@@ -290,6 +291,9 @@
   document.getElementById("scrim").onclick = closeMenu;
 
   function openDock() { dock.classList.remove("is-collapsed"); }
+  const stMode = document.getElementById("st-mode");
+  dockInput.addEventListener("focus", () => { stMode.textContent = "INSERT"; });
+  dockInput.addEventListener("blur", () => { stMode.textContent = "NORMAL"; });
   document.getElementById("dock-toggle").onclick = () => dock.classList.toggle("is-collapsed");
   dock.querySelector(".dock-bar").addEventListener("dblclick", () => dock.classList.toggle("is-collapsed"));
 

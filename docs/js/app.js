@@ -1,6 +1,6 @@
 const SECTIONS = ["articles", "projects", "notes", "pen", "videos", "publications", "misc", "about"];
 const DEFAULT_SECTION = "notes";
-const IFRAME_ASSET_VERSION = "8";
+const IFRAME_ASSET_VERSION = "10";
 
 // The top nav is sticky; keep its measured height in a CSS variable so other
 // sticky elements and scroll offsets can sit just below it.
