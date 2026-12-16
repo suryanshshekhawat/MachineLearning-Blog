@@ -1035,8 +1035,8 @@ function updateActiveChapter() {
   });
 }
 
-function setupProjectNav(project) {
-  const chapters = project.blocks.filter(b => b.type === "chapter");
+function setupProjectNav(blocks) {
+  const chapters = blocks.filter(b => b.type === "chapter");
   if (!chapters.length) {
     projectNavEl.hidden = true;
     projectNavEl.innerHTML = "";
@@ -1071,7 +1071,37 @@ function updateReadingProgress() {
 
 window.addEventListener("scroll", updateReadingProgress, { passive: true });
 
-async function showProject(projectId) {
+// A project can hold several views of itself (a write-up, a video, a PDF).
+// In its blocks, a { "type": "tab", "id", "label" } marker starts a view; the
+// blocks before the first marker are the header, shown above every view.
+function splitProjectTabs(project) {
+  const header = [];
+  const tabs = [];
+  project.blocks.forEach(block => {
+    if (block.type === "tab") tabs.push({ id: block.id, label: block.label, blocks: [] });
+    else (tabs.length ? tabs[tabs.length - 1].blocks : header).push(block);
+  });
+  return { header, tabs };
+}
+
+function renderProjectTabs(projectId, tabs, active) {
+  const bar = document.createElement("div");
+  bar.className = "project-tabs";
+  bar.setAttribute("role", "tablist");
+  tabs.forEach(tab => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "project-tab";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", tab === active ? "true" : "false");
+    btn.textContent = tab.label;
+    btn.addEventListener("click", () => { location.hash = `#projects/${projectId}/${tab.id}`; });
+    bar.appendChild(btn);
+  });
+  return bar;
+}
+
+async function showProject(projectId, tabId) {
   const projects = await loadProjectsIndex();
   const project = projects.find(p => p.id === projectId);
   if (!project) {
@@ -1080,10 +1110,14 @@ async function showProject(projectId) {
     return;
   }
 
+  const { header, tabs } = splitProjectTabs(project);
+  const active = tabs.length ? (tabs.find(t => t.id === tabId) || tabs[0]) : null;
+  const shown = active ? [...header, ...active.blocks] : header;
+
   projectContentEl.innerHTML = "";
-  project.blocks.forEach(block => {
-    projectContentEl.appendChild(renderProjectBlock(block));
-  });
+  header.forEach(block => projectContentEl.appendChild(renderProjectBlock(block)));
+  if (tabs.length > 1) projectContentEl.appendChild(renderProjectTabs(project.id, tabs, active));
+  if (active) active.blocks.forEach(block => projectContentEl.appendChild(renderProjectBlock(block)));
 
   projectContentEl.querySelectorAll(".note-downloads a[data-download-type]").forEach(link => {
     link.addEventListener("click", () => trackDownload("projects", project.id, link.dataset.downloadType));
@@ -1103,7 +1137,7 @@ async function showProject(projectId) {
   projectsListEl.hidden = true;
   projectDetailEl.hidden = false;
 
-  setupProjectNav(project);
+  setupProjectNav(shown);
   renderComments("projects", project.id, projectCommentsEl);
 }
 
@@ -1165,12 +1199,17 @@ backToVideosBtn.addEventListener("click", () => { location.hash = "#videos"; });
 
 async function route() {
   const hash = location.hash.replace(/^#/, "");
-  const [section, sub] = hash.split("/");
+  const [section, sub, tab] = hash.split("/");
   const validSection = SECTIONS.includes(section) ? section : DEFAULT_SECTION;
 
   // Old links to maths notes and Cancelling Sequences (now under Misc).
   if (sub && (validSection === "notes" || validSection === "projects") && await miscLibrary.has(sub)) {
     location.replace(`#misc/${sub}`);
+    return;
+  }
+
+  if (validSection === "projects" && sub === "thesis-document") {
+    location.replace("#projects/fl-secagg-dp-thesis/thesis");
     return;
   }
 
@@ -1219,7 +1258,7 @@ async function route() {
 
   if (validSection === "projects") {
     if (sub) {
-      await showProject(sub);
+      await showProject(sub, tab);
     } else {
       await enterProjectsList();
     }

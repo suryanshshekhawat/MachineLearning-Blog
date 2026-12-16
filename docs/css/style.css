@@ -2150,3 +2150,32 @@ a.pt-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .graph-node .cover-video .cw-body::after { display: none; }
 .tl-card .cover-board img,
 .graph-node .cover-board img { padding: 0; }
+
+/* Project views: tabs under the project header. */
+.project-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.project-tab {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.project-tab:hover { color: var(--ink); }
+
+.project-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}

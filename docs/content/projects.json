@@ -10,7 +10,7 @@
     "blocks": [
       { "type": "text", "html": "<h1>Building a Privacy-Preserving Federated Learning System with Secure Aggregation</h1><p class=\"project-meta\">Undergraduate thesis: Bachelor of Engineering (Honours), University of Sydney, MINT Research Group. Supervised by Dr. Ali Shakiba.</p><p>Wind farms don't want to share their sensor data with each other, and honestly, fair enough: it's commercially sensitive. So this thesis builds a system that trains one shared model across several wind farms' data without any of that data ever leaving home, then goes a step further so the training process itself can't be watched either.</p>" },
 
-      { "type": "text", "html": "<p class=\"project-meta\">The finished thesis is its own entry: <a href=\"#projects/thesis-document\">read or download it (101 pages)</a>.</p>" },
+      { "type": "tab", "id": "write-up", "label": "Write-up" },
 
       { "type": "tldr", "items": [
         "Wind farm operators each sit on rich turbine sensor data, but competitive and legal reasons keep it siloed. Individually too small to train much, collectively plenty.",
@@ -80,7 +80,7 @@
 
       {"type": "chapter", "number": "06", "id": "progress", "title": "Where the thesis stands"},
 
-      {"type": "text", "html": "<p><strong>Update, December 2026:</strong> the final thesis is now available. You can read or download it from its own entry in Projects, linked at the top of this page. The progress note below is kept as it was written in October.</p>"},
+      {"type": "text", "html": "<p><strong>Update, December 2026:</strong> the final thesis is now available. You can read or download it in the Thesis tab at the top of this page. The progress note below is kept as it was written in October.</p>"},
 
       {"type": "text", "html": "<p class=\"project-meta\">Progress note, 13 October 2026. A working update, not thesis text. The research questions below are my current framing, and my supervisor has not yet signed off their wording.</p><p>These are the two questions I am working to, in a sharper form than the proposal I started from (the introduction above still uses the original wording).</p><p>RQ1: how can secure aggregation be integrated into federated learning for cross-silo wind-turbine SCADA regression, and what does it cost in accuracy, computation and robustness to client dropout?</p><p>RQ2: what privacy-utility trade-off do secure aggregation and distributed differential privacy give, relative to centralised and local-only baselines, and how much of the gap is due to data heterogeneity rather than privacy?</p>"},
 
@@ -114,36 +114,13 @@
 
       { "type": "text", "html": "<p><strong>Code and data.</strong> The code, every result file and the figures are in the <a href=\"https://github.com/mint-research/26-Suryansh\" target=\"_blank\" rel=\"noopener\">project repository</a>. It does not include the CARE data: download version 6 from <a href=\"https://zenodo.org/records/15846963\" target=\"_blank\" rel=\"noopener\">Zenodo (record 15846963)</a>; the repository README gives the checksum and the steps to rerun everything.</p>"},
 
-      { "type": "collapsible-pdf", "label": "Read the full literature review (36 pages)", "src": "downloads/thesis-literature-review.pdf" }
-    ]
-  },
-  {
-    "id": "thesis-document",
-    "kind": "document",
-    "pages": 101,
-    "thumb": "img/covers/fl-secagg-dp-thesis.jpg",
-    "title": "Thesis: Privacy-Preserving Federated Learning with Secure Aggregation",
-    "date": "2026-12-15",
-    "summary": "The final undergraduate thesis (Bachelor of Engineering Honours, University of Sydney, MINT Research Group).",
-    "blocks": [
-      {
-        "type": "text",
-        "html": "<h1>Privacy-Preserving Federated Learning with Secure Aggregation</h1><p class=\"project-meta\">Undergraduate thesis: Bachelor of Engineering (Honours), University of Sydney, MINT Research Group. The interactive write-up is <a href=\"#projects/fl-secagg-dp-thesis\">its own entry</a>.</p>"
-      },
-      {
-        "type": "downloads",
-        "items": [
-          {
-            "label": "Download the thesis (PDF, 101 pages)",
-            "href": "downloads/thesis.pdf",
-            "type": "thesis"
-          }
-        ]
-      },
-      {
-        "type": "pdf-inline",
-        "src": "downloads/thesis.pdf"
-      }
+      { "type": "collapsible-pdf", "label": "Read the full literature review (36 pages)", "src": "downloads/thesis-literature-review.pdf" },
+
+      { "type": "tab", "id": "thesis", "label": "Thesis (PDF)" },
+      { "type": "downloads", "items": [
+        { "label": "Download the thesis (PDF, 101 pages)", "href": "downloads/thesis.pdf", "type": "thesis" }
+      ] },
+      { "type": "pdf-inline", "src": "downloads/thesis.pdf" }
     ]
   },
   {
@@ -246,9 +223,19 @@
         "html": "<h1>Tower Defense Game for an in-semester Java Project</h1><p class=\"project-meta\">In-semester object-oriented programming project in Java (INFO1113). Gameplay video and project report.</p>"
       },
       {
+        "type": "tab",
+        "id": "video",
+        "label": "Video"
+      },
+      {
         "type": "video",
         "id": "EVzs-LDUL9I",
         "title": "Tower Defense Game for an in-semester Java Project"
+      },
+      {
+        "type": "tab",
+        "id": "report",
+        "label": "Report"
       },
       {
         "type": "downloads",
