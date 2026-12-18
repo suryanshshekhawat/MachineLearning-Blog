@@ -723,6 +723,22 @@ body.project-reading #content {
   color: var(--muted);
 }
 
+.about-bio {
+  max-width: 62ch;
+  margin: 18px 0 0;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.about-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 .socials {
   display: flex;
   flex-wrap: wrap;
