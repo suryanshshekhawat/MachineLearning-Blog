@@ -737,7 +737,19 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl,
       metaEl.textContent = bits.join(" · ");
     }
 
+    let extraEl = detailEl.querySelector(".item-extra");
+    if (!extraEl) {
+      extraEl = document.createElement("div");
+      extraEl.className = "item-extra";
+      downloadsEl.before(extraEl);
+    }
+    extraEl.innerHTML = (item.image ? `<figure class="project-figure"><img src="${escapeHtml(item.image.src)}" alt="${escapeHtml(item.image.alt || "")}"></figure>` : "") + (item.body || "");
+    extraEl.hidden = !extraEl.innerHTML;
+
     downloadsEl.innerHTML = "";
+    (item.links || []).forEach(l => {
+      downloadsEl.innerHTML += `<a href="${escapeHtml(l.href)}"${l.external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(l.label)}</a>`;
+    });
     if (item.pdf) {
       downloadsEl.innerHTML += `<a href="${item.pdf}" download data-download-type="pdf">Download PDF <span class="download-count" data-count-type="pdf"></span></a>`;
     }
@@ -758,6 +770,7 @@ function createPdfLibrary({ kind, contentUrl, listEl, detailEl, titleEl, metaEl,
     listEl.hidden = true;
     detailEl.hidden = false;
 
+    pdfViewerEl.hidden = !item.pdf;
     if (item.pdf) pdfControls.load(item.pdf);
     else pdfControls.reset();
     renderComments(kind, id, commentsEl);

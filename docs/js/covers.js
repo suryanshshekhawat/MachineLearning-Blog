@@ -30,13 +30,14 @@
     const k = KINDS[item.kind];
     const badge = k ? `<span class="cover-kind" title="${k.label}">${SVG}${k.icon}</svg><span>${k.label}</span></span>` : "";
     const video = item.video ? " cover-video" : "";
+    const shot = !item.pdf && !item.kind && item.thumb ? " cover-shot" : "";
     if (item.kind === "software") {
       return `<span class="cover cover-window${video}" aria-hidden="true"><span class="cw-bar"><i></i><i></i><i></i>${badge}</span><span class="cw-body">${inner}</span>${count}</span>`;
     }
     if (item.kind === "hardware") {
       return `<span class="cover cover-board${video}" aria-hidden="true">${inner}${badge}${count}</span>`;
     }
-    return `<span class="cover${video}" aria-hidden="true">${inner}${badge}${count}</span>`;
+    return `<span class="cover${video}${shot}" aria-hidden="true">${inner}${badge}${count}</span>`;
   }
 
   window.Covers = { html };

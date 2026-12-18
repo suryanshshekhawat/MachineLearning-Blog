@@ -131,5 +131,81 @@
     "summary": "Discrete mathematics: generating functions as formal power series, with definitions, theorems and properties.",
     "pages": 3,
     "pdf": "downloads/notes-generating-functions.pdf"
+  },
+  {
+    "id": "air-sonar",
+    "label": "Report",
+    "topics": ["Projects"],
+    "title": "Real-Time Air Sonar on a Laptop",
+    "date": "2026-12-15",
+    "summary": "A real-time sonar built from a laptop's speakers and microphone: a chirp is transmitted, the echo is matched-filtered, and the distance is shown live on a waterfall and tracker display. Checked against a tape measure.",
+    "pages": 22,
+    "pdf": "downloads/project-air-sonar.pdf",
+    "thumb": "img/covers/air-sonar.jpg"
+  },
+  {
+    "id": "medishelf",
+    "label": "Report",
+    "topics": ["Projects"],
+    "title": "Smart Medicine Shelf (MediShelf), Implementation Plan",
+    "date": "2026-12-15",
+    "summary": "An implementation plan for a smart medicine shelf that uses load cells to detect when a pill is taken: design decisions, risk register, stakeholders, project timeline and cost estimates.",
+    "pages": 37,
+    "pdf": "downloads/project-medishelf.pdf",
+    "thumb": "img/covers/medishelf.jpg"
+  },
+  {
+    "id": "constant-approximations",
+    "label": "Paper",
+    "topics": ["Projects"],
+    "title": "A Rigorous Algorithmic Investigation for Constant Approximations via Expression Search",
+    "date": "2026-12-15",
+    "summary": "A depth-limited search that builds arithmetic expressions from a single base constant to approximate e, the golden ratio and pi, with the best expressions found and the memory limits on going deeper.",
+    "pages": 5,
+    "pdf": "downloads/paper-constant-approximations.pdf",
+    "thumb": "img/covers/constant-approximations.jpg"
+  },
+  {
+    "id": "catams",
+    "label": "SOFT3888",
+    "topics": ["Projects"],
+    "title": "Casual Academic Time Allocation Management System (CATAMS)",
+    "summary": "Final report for a group software project: a web system for allocating and claiming casual academic teaching hours, covering the architecture, design decisions, testing, quality of work and group processes.",
+    "pages": 50,
+    "pdf": "downloads/project-catams.pdf",
+    "thumb": "img/covers/catams-architecture.jpg"
+  },
+  {
+    "id": "tower-defense-java",
+    "label": "Java",
+    "topics": ["Projects"],
+    "title": "Tower Defense Game for an in-semester Java Project",
+    "summary": "A tower defense game written in Java for an in-semester object-oriented programming project. Gameplay video and the project report.",
+    "pages": 1,
+    "pdf": "downloads/project-tower-defense-report.pdf",
+    "links": [{"label": "Watch the gameplay video", "href": "#videos/tower-defense-java"}]
+  },
+  {
+    "id": "comp2017",
+    "label": "COMP2017",
+    "topics": ["Projects"],
+    "title": "COMP2017: A Hands-on Course in Unix, C and Systems Programming",
+    "date": "2026-12-16",
+    "summary": "My COMP2017 notes turned into a hands-on course: missions you complete in a simulated Unix terminal, with vim and nano, git, a C compiler and debugger, and step-through visualisers, all saved in your browser.",
+    "thumb": "img/covers/comp2017-app.jpg",
+    "links": [{"label": "Open the interactive course", "href": "projects/comp2017/index.html", "external": true}],
+    "body": "<p>Notes are easier to remember when you can poke at them. This is my COMP2017 course as a workspace rather than a set of pages: each lesson is a short brief and a list of missions, and you do the missions in a simulated Unix terminal. Create directories, edit files in a vim or nano emulator, run git, compile and run real C, debug it with gdb, fork processes and run threads. A mission ticks off only when the work you did actually passes its check, and your files, history and progress are saved in your browser.</p><p>It covers the whole of the notes: the shell, vim, nano and git; C basics, pointers, memory and the heap; linked lists and files; headers, linking and Makefiles; signals and low-level I/O; processes, pipes and shared memory; threads, synchronisation and performance. The diagrams are redrawn from scratch rather than copied from the notes.</p><p>The terminal, compiler and debugger are simulations written for this page, so output can differ from a real machine in small ways (for example, process scheduling is deterministic here and not in real life). Check anything important against the lecture slides and a real Linux box.</p>"
+  },
+  {
+    "id": "pacman-java",
+    "label": "Java",
+    "topics": ["Projects"],
+    "title": "Pacman in Java: Design Patterns in a Game",
+    "date": "2026-12-16",
+    "summary": "A Java Pacman game built for SOFT2201 to show three design patterns at work: Prototype for the pellets, State for the ghost modes and Strategy for how each ghost chases. Source code on GitHub.",
+    "thumb": "img/covers/pacman-java.jpg",
+    "links": [{"label": "View the code on GitHub", "href": "https://github.com/suryanshshekhawat/PacmanUsingJava", "external": true}],
+    "image": {"src": "projects/pacman-assets/pacman-gameplay.png", "alt": "The game at the start of a round: Pac-Man, the four ghosts in their pen, and the READY! message."},
+    "body": "<p>I built this Pacman game for SOFT2201. The point of the project was less the game itself and more how it is put together: each part of the game maps onto a named design pattern, and the report in the repository explains how the design requirements were met.</p><ul><li><strong>Prototype</strong> creates the pellets. A registry holds a prototype of each pellet type, and new pellets, such as power pellets, are cloned from it.</li><li><strong>State</strong> drives the ghosts. Each ghost switches between chase, scatter and frightened states, and every state defines its own behaviour.</li><li><strong>Strategy</strong> decides how each ghost goes after Pac-Man. Blinky, Pinky, Inky and Clyde each have their own movement strategy, and the strategies can be swapped without touching the ghost itself.</li></ul><p>The code is Java, built with Gradle. The repository README gives the folder for each pattern, so you can go straight from the description to the classes.</p>"
   }
 ]

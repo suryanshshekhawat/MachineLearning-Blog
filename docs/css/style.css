@@ -856,6 +856,15 @@ body.project-reading #content {
 .cover-window.cover-video .cw-body { background: #000; }
 .cover-window .cover-count { top: auto; bottom: 8px; }
 
+/* A link item (no PDF): its screenshot whole, on a dark sheet. */
+.cover-shot { background: #101014; border-color: #3a3a41; }
+.cover-shot img { object-fit: contain; object-position: center; }
+
+.item-extra { margin: 1.2em 0; }
+.item-extra[hidden] { display: none; }
+.item-extra .project-figure { margin-top: 0; }
+.item-extra .project-figure img { max-width: min(100%, 460px); }
+
 /* Hardware: a board card around the diagram. */
 .cover-board { background: #ffffff; }
 .cover-board img { object-fit: contain; object-position: center; padding: 34px 6px 6px; }
@@ -2220,3 +2229,4 @@ body.immersive-open { overflow: hidden; }
 }
 
 .project-launch-btn:hover { background: var(--btn-hover); }
+.pdf-viewer[hidden] { display: none; }
